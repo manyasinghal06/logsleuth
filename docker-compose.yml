@@ -1,4 +1,9 @@
 services:
+  payment-service:
+    build: ./sandbox/payment_service
+    ports:
+      - "8002:8000"
+
   inventory-service:
     build: ./sandbox/inventory_service
     ports:

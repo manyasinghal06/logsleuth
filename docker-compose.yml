@@ -1,0 +1,5 @@
+services:
+  inventory-service:
+    build: ./sandbox/inventory_service
+    ports:
+      - "8003:8000"

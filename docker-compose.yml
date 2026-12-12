@@ -1,4 +1,14 @@
 services:
+  api-gateway:
+    build: ./sandbox/api_gateway
+    ports:
+      - "8000:8000"
+    environment:
+      ORDER_URL: http://order-service:8000
+      DOWNSTREAM_TIMEOUT_SECONDS: "3.0"
+    depends_on:
+      - order-service
+
   order-service:
     build: ./sandbox/order_service
     ports:

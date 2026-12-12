@@ -1,4 +1,16 @@
 services:
+  order-service:
+    build: ./sandbox/order_service
+    ports:
+      - "8001:8000"
+    environment:
+      INVENTORY_URL: http://inventory-service:8000
+      PAYMENT_URL: http://payment-service:8000
+      DOWNSTREAM_TIMEOUT_SECONDS: "1.0"
+    depends_on:
+      - inventory-service
+      - payment-service
+
   payment-service:
     build: ./sandbox/payment_service
     ports:

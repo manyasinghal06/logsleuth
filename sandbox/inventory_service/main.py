@@ -1,21 +1,36 @@
+import asyncio
+import os
+from contextlib import asynccontextmanager
+
+import asyncpg
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 
-app = FastAPI(title="inventory-service")
+DATABASE_URL = os.getenv(
+    "DATABASE_URL", "postgresql://logsleuth:logsleuth@localhost:5432/shop"
+)
+POOL_MAX_SIZE = int(os.getenv("POOL_MAX_SIZE", "5"))
+POOL_ACQUIRE_TIMEOUT = float(os.getenv("POOL_ACQUIRE_TIMEOUT_SECONDS", "0.5"))
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # Runs once at startup: open the connection pool
+    app.state.pool = await asyncpg.create_pool(
+        DATABASE_URL, min_size=1, max_size=POOL_MAX_SIZE
+    )
+    yield
+    # Runs once at shutdown: close it
+    await app.state.pool.close()
+
+
+app = FastAPI(title="inventory-service", lifespan=lifespan)
 
 
 class StockItem(BaseModel):
     item_id: int
     name: str
     quantity: int
-
-
-# Temporary fake data. Replaced by Postgres in a later step.
-FAKE_DB = {
-    1: StockItem(item_id=1, name="keyboard", quantity=25),
-    2: StockItem(item_id=2, name="mouse", quantity=40),
-    3: StockItem(item_id=3, name="monitor", quantity=0),
-}
 
 
 @app.get("/health")
@@ -25,7 +40,19 @@ async def health():
 
 @app.get("/stock/{item_id}", response_model=StockItem)
 async def get_stock(item_id: int):
-    item = FAKE_DB.get(item_id)
-    if item is None:
+    try:
+        async with app.state.pool.acquire(timeout=POOL_ACQUIRE_TIMEOUT) as conn:
+            row = await conn.fetchrow(
+                "SELECT item_id, name, quantity FROM inventory WHERE item_id = $1",
+                item_id,
+            )
+    except asyncio.TimeoutError:
+        raise HTTPException(
+            status_code=503, detail="Database connection pool exhausted"
+        )
+    except (asyncpg.PostgresError, OSError):
+        raise HTTPException(status_code=503, detail="Database unavailable")
+
+    if row is None:
         raise HTTPException(status_code=404, detail=f"Item {item_id} not found")
-    return item
+    return StockItem(**dict(row))

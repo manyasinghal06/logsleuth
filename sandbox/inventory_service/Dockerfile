@@ -5,7 +5,7 @@ WORKDIR /app
 COPY requirements.txt .
 RUN --mount=type=cache,target=/root/.cache/pip pip install --default-timeout=120 --retries 10 -r requirements.txt
 
-COPY main.py .
+COPY *.py .
 
 EXPOSE 8000
 

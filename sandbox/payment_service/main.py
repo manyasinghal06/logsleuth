@@ -1,11 +1,11 @@
 import asyncio
 import random
-
+import fault
 from fastapi import FastAPI
 from pydantic import BaseModel, Field
 
 app = FastAPI(title="payment-service")
-
+app.include_router(fault.router)
 
 class PaymentRequest(BaseModel):
     order_id: int

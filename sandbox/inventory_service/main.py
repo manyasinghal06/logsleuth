@@ -1,7 +1,7 @@
 import asyncio
 import os
 from contextlib import asynccontextmanager
-
+import fault
 import asyncpg
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
@@ -25,6 +25,7 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title="inventory-service", lifespan=lifespan)
+app.include_router(fault.router)
 
 
 class StockItem(BaseModel):

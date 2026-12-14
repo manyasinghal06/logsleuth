@@ -1,6 +1,6 @@
 import itertools
 import os
-
+import fault
 import httpx
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
@@ -10,6 +10,7 @@ PAYMENT_URL = os.getenv("PAYMENT_URL", "http://localhost:8002")
 TIMEOUT_SECONDS = float(os.getenv("DOWNSTREAM_TIMEOUT_SECONDS", "1.0"))
 
 app = FastAPI(title="order-service")
+app.include_router(fault.router)
 order_ids = itertools.count(1)
 
 

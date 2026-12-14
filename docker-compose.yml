@@ -69,3 +69,14 @@ services:
       interval: 2s
       timeout: 3s
       retries: 15
+  locust:
+    image: locustio/locust:2.32.5
+    profiles: ["traffic"]
+    ports:
+      - "8089:8089"
+    volumes:
+      - ./sandbox/traffic:/mnt/locust
+    command: -f /mnt/locust/locustfile.py --host http://api-gateway:8000 --users 10 --spawn-rate 2 --autostart
+    depends_on:
+      api-gateway:
+        condition: service_healthy

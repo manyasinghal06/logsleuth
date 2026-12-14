@@ -1,3 +1,14 @@
+x-service-healthcheck: &service-healthcheck
+  test:
+    - CMD
+    - python
+    - -c
+    - "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=2)"
+  interval: 5s
+  timeout: 3s
+  retries: 10
+  start_period: 5s
+
 services:
   api-gateway:
     build: ./sandbox/api_gateway
@@ -6,8 +17,10 @@ services:
     environment:
       ORDER_URL: http://order-service:8000
       DOWNSTREAM_TIMEOUT_SECONDS: "3.0"
+    healthcheck: *service-healthcheck
     depends_on:
-      - order-service
+      order-service:
+        condition: service_healthy
 
   order-service:
     build: ./sandbox/order_service
@@ -17,14 +30,18 @@ services:
       INVENTORY_URL: http://inventory-service:8000
       PAYMENT_URL: http://payment-service:8000
       DOWNSTREAM_TIMEOUT_SECONDS: "1.0"
+    healthcheck: *service-healthcheck
     depends_on:
-      - inventory-service
-      - payment-service
+      inventory-service:
+        condition: service_healthy
+      payment-service:
+        condition: service_healthy
 
   payment-service:
     build: ./sandbox/payment_service
     ports:
       - "8002:8000"
+    healthcheck: *service-healthcheck
 
   inventory-service:
     build: ./sandbox/inventory_service
@@ -34,6 +51,7 @@ services:
       DATABASE_URL: postgresql://logsleuth:logsleuth@postgres:5432/shop
       POOL_MAX_SIZE: "5"
       POOL_ACQUIRE_TIMEOUT_SECONDS: "0.5"
+    healthcheck: *service-healthcheck
     depends_on:
       postgres:
         condition: service_healthy
@@ -47,7 +65,7 @@ services:
     volumes:
       - ./infra/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U logsleuth -d shop"]
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U logsleuth -d shop"]
       interval: 2s
       timeout: 3s
       retries: 15

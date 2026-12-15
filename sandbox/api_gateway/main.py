@@ -3,12 +3,14 @@ import fault
 import httpx
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
+from prometheus_fastapi_instrumentator import Instrumentator
 
 ORDER_URL = os.getenv("ORDER_URL", "http://localhost:8001")
 TIMEOUT_SECONDS = float(os.getenv("DOWNSTREAM_TIMEOUT_SECONDS", "3.0"))
 
 app = FastAPI(title="api-gateway")
 app.include_router(fault.router)
+Instrumentator(excluded_handlers=["/health", "/metrics", "/admin/.*"]).instrument(app).expose(app)
 
 
 class CheckoutRequest(BaseModel):

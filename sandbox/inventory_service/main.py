@@ -5,6 +5,7 @@ import fault
 import asyncpg
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
+from prometheus_fastapi_instrumentator import Instrumentator
 
 DATABASE_URL = os.getenv(
     "DATABASE_URL", "postgresql://logsleuth:logsleuth@localhost:5432/shop"
@@ -26,6 +27,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="inventory-service", lifespan=lifespan)
 app.include_router(fault.router)
+Instrumentator(excluded_handlers=["/health", "/metrics", "/admin/.*"]).instrument(app).expose(app)
 
 
 class StockItem(BaseModel):

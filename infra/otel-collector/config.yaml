@@ -6,15 +6,27 @@ receivers:
 
 processors:
   batch:
-    timeout: 1s
+    timeout: 2s
+    send_batch_size: 5000
 
 exporters:
-  debug:
-    verbosity: detailed
+  clickhouse:
+    endpoint: tcp://clickhouse:9000
+    database: otel
+    username: logsleuth
+    password: logsleuth
+    ttl: 72h
+    create_schema: true
+    timeout: 10s
+    retry_on_failure:
+      enabled: true
+      initial_interval: 5s
+      max_interval: 30s
+      max_elapsed_time: 300s
 
 service:
   pipelines:
     traces:
       receivers: [otlp]
       processors: [batch]
-      exporters: [debug]
+      exporters: [clickhouse]

@@ -5,6 +5,7 @@ import httpx
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 from prometheus_fastapi_instrumentator import Instrumentator
+from tracing import setup_tracing
 
 INVENTORY_URL = os.getenv("INVENTORY_URL", "http://localhost:8003")
 PAYMENT_URL = os.getenv("PAYMENT_URL", "http://localhost:8002")
@@ -13,6 +14,7 @@ TIMEOUT_SECONDS = float(os.getenv("DOWNSTREAM_TIMEOUT_SECONDS", "1.0"))
 app = FastAPI(title="order-service")
 app.include_router(fault.router)
 Instrumentator(excluded_handlers=["/health", "/metrics", "/admin/.*"]).instrument(app).expose(app)
+setup_tracing(app, "order-service")
 order_ids = itertools.count(1)
 
 

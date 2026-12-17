@@ -17,6 +17,7 @@ services:
     environment:
       ORDER_URL: http://order-service:8000
       DOWNSTREAM_TIMEOUT_SECONDS: "3.0"
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
     healthcheck: *service-healthcheck
     depends_on:
       order-service:
@@ -30,6 +31,7 @@ services:
       INVENTORY_URL: http://inventory-service:8000
       PAYMENT_URL: http://payment-service:8000
       DOWNSTREAM_TIMEOUT_SECONDS: "1.0"
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
     healthcheck: *service-healthcheck
     depends_on:
       inventory-service:
@@ -41,6 +43,8 @@ services:
     build: ./sandbox/payment_service
     ports:
       - "8002:8000"
+    environment:
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
     healthcheck: *service-healthcheck
 
   inventory-service:
@@ -51,6 +55,7 @@ services:
       DATABASE_URL: postgresql://logsleuth:logsleuth@postgres:5432/shop
       POOL_MAX_SIZE: "5"
       POOL_ACQUIRE_TIMEOUT_SECONDS: "0.5"
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
     healthcheck: *service-healthcheck
     depends_on:
       postgres:
@@ -69,17 +74,7 @@ services:
       interval: 2s
       timeout: 3s
       retries: 15
-  locust:
-    image: locustio/locust:2.32.5
-    profiles: ["traffic"]
-    ports:
-      - "8089:8089"
-    volumes:
-      - ./sandbox/traffic:/mnt/locust
-    command: -f /mnt/locust/locustfile.py --host http://api-gateway:8000 --users 10 --spawn-rate 2 --autostart
-    depends_on:
-      api-gateway:
-        condition: service_healthy
+
   prometheus:
     image: prom/prometheus:v2.55.1
     ports:
@@ -94,3 +89,21 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
+
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:0.116.1
+    command: ["--config=/etc/otelcol/config.yaml"]
+    volumes:
+      - ./infra/otel-collector/config.yaml:/etc/otelcol/config.yaml:ro
+
+  locust:
+    image: locustio/locust:2.32.5
+    profiles: ["traffic"]
+    ports:
+      - "8089:8089"
+    volumes:
+      - ./sandbox/traffic:/mnt/locust
+    command: -f /mnt/locust/locustfile.py --host http://api-gateway:8000 --users 10 --spawn-rate 2 --autostart
+    depends_on:
+      api-gateway:
+        condition: service_healthy

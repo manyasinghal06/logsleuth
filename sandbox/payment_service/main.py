@@ -4,10 +4,12 @@ import fault
 from fastapi import FastAPI
 from pydantic import BaseModel, Field
 from prometheus_fastapi_instrumentator import Instrumentator
+from tracing import setup_tracing
 
 app = FastAPI(title="payment-service")
 app.include_router(fault.router)
 Instrumentator(excluded_handlers=["/health", "/metrics", "/admin/.*"]).instrument(app).expose(app)
+setup_tracing(app, "payment-service")
 class PaymentRequest(BaseModel):
     order_id: int
     amount: float = Field(gt=0)

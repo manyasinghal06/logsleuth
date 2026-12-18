@@ -11,6 +11,7 @@ TIMEOUT_SECONDS = float(os.getenv("DOWNSTREAM_TIMEOUT_SECONDS", "3.0"))
 
 app = FastAPI(title="api-gateway")
 app.include_router(fault.router)
+fault.install(app)
 Instrumentator(excluded_handlers=["/health", "/metrics", "/admin/.*"]).instrument(app).expose(app)
 setup_tracing(app, "api-gateway")
 

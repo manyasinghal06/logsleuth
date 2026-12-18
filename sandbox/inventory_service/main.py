@@ -28,6 +28,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="inventory-service", lifespan=lifespan)
 app.include_router(fault.router)
+fault.install(app)
 Instrumentator(excluded_handlers=["/health", "/metrics", "/admin/.*"]).instrument(app).expose(app)
 setup_tracing(app, "inventory-service")
 

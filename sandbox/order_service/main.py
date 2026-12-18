@@ -13,6 +13,7 @@ TIMEOUT_SECONDS = float(os.getenv("DOWNSTREAM_TIMEOUT_SECONDS", "1.0"))
 
 app = FastAPI(title="order-service")
 app.include_router(fault.router)
+fault.install(app)
 Instrumentator(excluded_handlers=["/health", "/metrics", "/admin/.*"]).instrument(app).expose(app)
 setup_tracing(app, "order-service")
 order_ids = itertools.count(1)

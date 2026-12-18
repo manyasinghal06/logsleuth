@@ -8,6 +8,7 @@ from tracing import setup_tracing
 
 app = FastAPI(title="payment-service")
 app.include_router(fault.router)
+fault.install(app)
 Instrumentator(excluded_handlers=["/health", "/metrics", "/admin/.*"]).instrument(app).expose(app)
 setup_tracing(app, "payment-service")
 class PaymentRequest(BaseModel):

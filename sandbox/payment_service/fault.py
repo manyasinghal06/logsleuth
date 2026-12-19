@@ -18,9 +18,13 @@ class FaultConfig(BaseModel):
     fault_type: Literal["none", "latency", "errors", "memory_leak", "pool_exhaustion"] = "none"
     latency_ms: int = Field(default=0, ge=0, le=10000)
     error_rate: float = Field(default=0.0, ge=0.0, le=1.0)
+    leak_kb: int = Field(default=128, ge=1, le=4096)  # memory leaked per request
 
 
 store = {"config": FaultConfig()}
+
+# Everything appended here is never freed: that is the "leak"
+_leaked: list[bytes] = []
 
 
 def get_current_fault() -> FaultConfig:
@@ -35,11 +39,14 @@ async def read_fault() -> FaultConfig:
 @router.post("/fault")
 async def set_fault(config: FaultConfig) -> FaultConfig:
     store["config"] = config
+    if config.fault_type != "memory_leak":
+        _leaked.clear()
     logger.warning(
-        "FAULT SET type=%s latency_ms=%s error_rate=%s",
+        "FAULT SET type=%s latency_ms=%s error_rate=%s leak_kb=%s",
         config.fault_type,
         config.latency_ms,
         config.error_rate,
+        config.leak_kb,
     )
     return config
 
@@ -47,6 +54,7 @@ async def set_fault(config: FaultConfig) -> FaultConfig:
 @router.delete("/fault")
 async def clear_fault() -> FaultConfig:
     store["config"] = FaultConfig()
+    _leaked.clear()
     logger.warning("FAULT CLEARED")
     return store["config"]
 
@@ -70,5 +78,9 @@ def install(app: FastAPI) -> None:
                 content={"detail": "Injected fault: random internal error"},
             )
 
-        # memory_leak and pool_exhaustion are added in blocks 3B and 3C
+        elif cfg.fault_type == "memory_leak":
+            # Real bytes (not lazy zeros), kept forever
+            _leaked.append(b"x" * (cfg.leak_kb * 1024))
+
+        # pool_exhaustion is added in block 3C
         return await call_next(request)

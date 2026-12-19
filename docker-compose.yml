@@ -9,9 +9,15 @@ x-service-healthcheck: &service-healthcheck
   retries: 10
   start_period: 5s
 
+x-app-limits: &app-limits
+  mem_limit: 256m
+  memswap_limit: 256m
+  restart: on-failure
+
 services:
   api-gateway:
     build: ./sandbox/api_gateway
+    <<: *app-limits
     ports:
       - "8000:8000"
     environment:
@@ -25,6 +31,7 @@ services:
 
   order-service:
     build: ./sandbox/order_service
+    <<: *app-limits
     ports:
       - "8001:8000"
     environment:
@@ -41,6 +48,7 @@ services:
 
   payment-service:
     build: ./sandbox/payment_service
+    <<: *app-limits
     ports:
       - "8002:8000"
     environment:
@@ -49,6 +57,7 @@ services:
 
   inventory-service:
     build: ./sandbox/inventory_service
+    <<: *app-limits
     ports:
       - "8003:8000"
     environment:

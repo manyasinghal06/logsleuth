@@ -5,6 +5,7 @@ import fault
 import asyncpg
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
+from prometheus_client import Gauge
 from prometheus_fastapi_instrumentator import Instrumentator
 from tracing import setup_tracing
 
@@ -33,6 +34,21 @@ Instrumentator(excluded_handlers=["/health", "/metrics", "/admin/.*"]).instrumen
 setup_tracing(app, "inventory-service")
 
 
+def _pool_in_use() -> int:
+    pool = getattr(app.state, "pool", None)
+    if pool is None:
+        return 0
+    return pool.get_size() - pool.get_idle_size()
+
+
+# How many of the pool's connections are checked out right now (max is POOL_MAX_SIZE)
+POOL_IN_USE = Gauge(
+    "db_pool_connections_in_use",
+    "Database connections currently checked out of the pool",
+)
+POOL_IN_USE.set_function(_pool_in_use)
+
+
 class StockItem(BaseModel):
     item_id: int
     name: str
@@ -48,6 +64,12 @@ async def health():
 async def get_stock(item_id: int):
     try:
         async with app.state.pool.acquire(timeout=POOL_ACQUIRE_TIMEOUT) as conn:
+            cfg = fault.get_current_fault()
+            if cfg.fault_type == "pool_exhaustion":
+                # Hold this connection for a while, like a slow or stuck query would
+                hold_seconds = (cfg.latency_ms or 1000) / 1000
+                await conn.fetchval("SELECT pg_sleep($1)", hold_seconds)
+
             row = await conn.fetchrow(
                 "SELECT item_id, name, quantity FROM inventory WHERE item_id = $1",
                 item_id,

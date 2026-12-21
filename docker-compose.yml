@@ -90,9 +90,11 @@ services:
       - "9090:9090"
     volumes:
       - ./infra/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
     command:
       - --config.file=/etc/prometheus/prometheus.yml
-      - --storage.tsdb.retention.time=1d
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=30d
     healthcheck:
       test: ["CMD", "wget", "-q", "--spider", "http://localhost:9090/-/ready"]
       interval: 5s
@@ -110,6 +112,7 @@ services:
     volumes:
       - clickhouse-data:/var/lib/clickhouse
       - ./infra/clickhouse/low-memory.xml:/etc/clickhouse-server/config.d/low-memory.xml:ro
+      - ./infra/clickhouse/agent-readonly.xml:/etc/clickhouse-server/users.d/agent-readonly.xml:ro
     mem_limit: 1g
     ulimits:
       nofile:
@@ -145,3 +148,4 @@ services:
 
 volumes:
   clickhouse-data:
+  prometheus-data:

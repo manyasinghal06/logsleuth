@@ -1,0 +1,21 @@
+<clickhouse>
+  <profiles>
+    <agent_readonly>
+      <readonly>1</readonly>
+      <max_execution_time>10</max_execution_time>
+      <max_result_rows>1000</max_result_rows>
+      <max_rows_to_read>100000000</max_rows_to_read>
+      <max_memory_usage>300000000</max_memory_usage>
+    </agent_readonly>
+  </profiles>
+  <users>
+    <agent_ro>
+      <password>agent_ro</password>
+      <networks><ip>::/0</ip></networks>
+      <profile>agent_readonly</profile>
+      <grants>
+        <query>GRANT SELECT ON otel.*</query>
+      </grants>
+    </agent_ro>
+  </users>
+</clickhouse>

@@ -15,7 +15,7 @@ exporters:
     database: otel
     username: logsleuth
     password: logsleuth
-    ttl: 72h
+    ttl: 720h
     create_schema: true
     timeout: 10s
     retry_on_failure:

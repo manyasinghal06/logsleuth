@@ -1,0 +1,452 @@
+[
+  {
+    "fault": "latency",
+    "service": "payment-service",
+    "params": {
+      "ms": 2000
+    },
+    "level": 4,
+    "scenario_id": "s01"
+  },
+  {
+    "fault": "latency",
+    "service": "payment-service",
+    "params": {
+      "ms": 500
+    },
+    "level": 2,
+    "scenario_id": "s02"
+  },
+  {
+    "fault": "memory_leak",
+    "service": "order-service",
+    "params": {
+      "leak_kb": 16
+    },
+    "level": 1,
+    "scenario_id": "s03"
+  },
+  {
+    "fault": "latency",
+    "service": "order-service",
+    "params": {
+      "ms": 200
+    },
+    "level": 1,
+    "scenario_id": "s04"
+  },
+  {
+    "fault": "errors",
+    "service": "api-gateway",
+    "params": {
+      "rate": 0.1
+    },
+    "level": 1,
+    "scenario_id": "s05"
+  },
+  {
+    "fault": "pool_exhaustion",
+    "service": "inventory-service",
+    "params": {
+      "ms": 600
+    },
+    "level": 2,
+    "scenario_id": "s06"
+  },
+  {
+    "fault": "errors",
+    "service": "payment-service",
+    "params": {
+      "rate": 0.1
+    },
+    "level": 1,
+    "scenario_id": "s07"
+  },
+  {
+    "fault": "memory_leak",
+    "service": "api-gateway",
+    "params": {
+      "leak_kb": 48
+    },
+    "level": 2,
+    "scenario_id": "s08"
+  },
+  {
+    "fault": "errors",
+    "service": "payment-service",
+    "params": {
+      "rate": 0.9
+    },
+    "level": 4,
+    "scenario_id": "s09"
+  },
+  {
+    "fault": "errors",
+    "service": "order-service",
+    "params": {
+      "rate": 0.3
+    },
+    "level": 2,
+    "scenario_id": "s10"
+  },
+  {
+    "fault": "memory_leak",
+    "service": "payment-service",
+    "params": {
+      "leak_kb": 48
+    },
+    "level": 2,
+    "scenario_id": "s11"
+  },
+  {
+    "fault": "memory_leak",
+    "service": "order-service",
+    "params": {
+      "leak_kb": 96
+    },
+    "level": 3,
+    "scenario_id": "s12"
+  },
+  {
+    "fault": "latency",
+    "service": "order-service",
+    "params": {
+      "ms": 500
+    },
+    "level": 2,
+    "scenario_id": "s13"
+  },
+  {
+    "fault": "latency",
+    "service": "api-gateway",
+    "params": {
+      "ms": 2000
+    },
+    "level": 4,
+    "scenario_id": "s14"
+  },
+  {
+    "fault": "errors",
+    "service": "inventory-service",
+    "params": {
+      "rate": 0.6
+    },
+    "level": 3,
+    "scenario_id": "s15"
+  },
+  {
+    "fault": "errors",
+    "service": "inventory-service",
+    "params": {
+      "rate": 0.3
+    },
+    "level": 2,
+    "scenario_id": "s16"
+  },
+  {
+    "fault": "memory_leak",
+    "service": "api-gateway",
+    "params": {
+      "leak_kb": 96
+    },
+    "level": 3,
+    "scenario_id": "s17"
+  },
+  {
+    "fault": "latency",
+    "service": "payment-service",
+    "params": {
+      "ms": 1000
+    },
+    "level": 3,
+    "scenario_id": "s18"
+  },
+  {
+    "fault": "latency",
+    "service": "inventory-service",
+    "params": {
+      "ms": 1000
+    },
+    "level": 3,
+    "scenario_id": "s19"
+  },
+  {
+    "fault": "latency",
+    "service": "api-gateway",
+    "params": {
+      "ms": 200
+    },
+    "level": 1,
+    "scenario_id": "s20"
+  },
+  {
+    "fault": "memory_leak",
+    "service": "inventory-service",
+    "params": {
+      "leak_kb": 96
+    },
+    "level": 3,
+    "scenario_id": "s21"
+  },
+  {
+    "fault": "errors",
+    "service": "order-service",
+    "params": {
+      "rate": 0.9
+    },
+    "level": 4,
+    "scenario_id": "s22"
+  },
+  {
+    "fault": "latency",
+    "service": "inventory-service",
+    "params": {
+      "ms": 200
+    },
+    "level": 1,
+    "scenario_id": "s23"
+  },
+  {
+    "fault": "pool_exhaustion",
+    "service": "inventory-service",
+    "params": {
+      "ms": 1800
+    },
+    "level": 5,
+    "scenario_id": "s24"
+  },
+  {
+    "fault": "memory_leak",
+    "service": "inventory-service",
+    "params": {
+      "leak_kb": 16
+    },
+    "level": 1,
+    "scenario_id": "s25"
+  },
+  {
+    "fault": "memory_leak",
+    "service": "payment-service",
+    "params": {
+      "leak_kb": 16
+    },
+    "level": 1,
+    "scenario_id": "s26"
+  },
+  {
+    "fault": "errors",
+    "service": "payment-service",
+    "params": {
+      "rate": 0.6
+    },
+    "level": 3,
+    "scenario_id": "s27"
+  },
+  {
+    "fault": "memory_leak",
+    "service": "order-service",
+    "params": {
+      "leak_kb": 48
+    },
+    "level": 2,
+    "scenario_id": "s28"
+  },
+  {
+    "fault": "latency",
+    "service": "payment-service",
+    "params": {
+      "ms": 200
+    },
+    "level": 1,
+    "scenario_id": "s29"
+  },
+  {
+    "fault": "memory_leak",
+    "service": "inventory-service",
+    "params": {
+      "leak_kb": 48
+    },
+    "level": 2,
+    "scenario_id": "s30"
+  },
+  {
+    "fault": "pool_exhaustion",
+    "service": "inventory-service",
+    "params": {
+      "ms": 800
+    },
+    "level": 3,
+    "scenario_id": "s31"
+  },
+  {
+    "fault": "latency",
+    "service": "inventory-service",
+    "params": {
+      "ms": 2000
+    },
+    "level": 4,
+    "scenario_id": "s32"
+  },
+  {
+    "fault": "memory_leak",
+    "service": "payment-service",
+    "params": {
+      "leak_kb": 96
+    },
+    "level": 3,
+    "scenario_id": "s33"
+  },
+  {
+    "fault": "pool_exhaustion",
+    "service": "inventory-service",
+    "params": {
+      "ms": 400
+    },
+    "level": 1,
+    "scenario_id": "s34"
+  },
+  {
+    "fault": "latency",
+    "service": "order-service",
+    "params": {
+      "ms": 1000
+    },
+    "level": 3,
+    "scenario_id": "s35"
+  },
+  {
+    "fault": "pool_exhaustion",
+    "service": "inventory-service",
+    "params": {
+      "ms": 2500
+    },
+    "level": 6,
+    "scenario_id": "s36"
+  },
+  {
+    "fault": "pool_exhaustion",
+    "service": "inventory-service",
+    "params": {
+      "ms": 1200
+    },
+    "level": 4,
+    "scenario_id": "s37"
+  },
+  {
+    "fault": "latency",
+    "service": "api-gateway",
+    "params": {
+      "ms": 1000
+    },
+    "level": 3,
+    "scenario_id": "s38"
+  },
+  {
+    "fault": "errors",
+    "service": "payment-service",
+    "params": {
+      "rate": 0.3
+    },
+    "level": 2,
+    "scenario_id": "s39"
+  },
+  {
+    "fault": "errors",
+    "service": "inventory-service",
+    "params": {
+      "rate": 0.1
+    },
+    "level": 1,
+    "scenario_id": "s40"
+  },
+  {
+    "fault": "errors",
+    "service": "api-gateway",
+    "params": {
+      "rate": 0.3
+    },
+    "level": 2,
+    "scenario_id": "s41"
+  },
+  {
+    "fault": "latency",
+    "service": "inventory-service",
+    "params": {
+      "ms": 500
+    },
+    "level": 2,
+    "scenario_id": "s42"
+  },
+  {
+    "fault": "errors",
+    "service": "api-gateway",
+    "params": {
+      "rate": 0.6
+    },
+    "level": 3,
+    "scenario_id": "s43"
+  },
+  {
+    "fault": "memory_leak",
+    "service": "api-gateway",
+    "params": {
+      "leak_kb": 16
+    },
+    "level": 1,
+    "scenario_id": "s44"
+  },
+  {
+    "fault": "latency",
+    "service": "order-service",
+    "params": {
+      "ms": 2000
+    },
+    "level": 4,
+    "scenario_id": "s45"
+  },
+  {
+    "fault": "errors",
+    "service": "order-service",
+    "params": {
+      "rate": 0.1
+    },
+    "level": 1,
+    "scenario_id": "s46"
+  },
+  {
+    "fault": "errors",
+    "service": "order-service",
+    "params": {
+      "rate": 0.6
+    },
+    "level": 3,
+    "scenario_id": "s47"
+  },
+  {
+    "fault": "latency",
+    "service": "api-gateway",
+    "params": {
+      "ms": 500
+    },
+    "level": 2,
+    "scenario_id": "s48"
+  },
+  {
+    "fault": "errors",
+    "service": "api-gateway",
+    "params": {
+      "rate": 0.9
+    },
+    "level": 4,
+    "scenario_id": "s49"
+  },
+  {
+    "fault": "errors",
+    "service": "inventory-service",
+    "params": {
+      "rate": 0.9
+    },
+    "level": 4,
+    "scenario_id": "s50"
+  }
+]

@@ -8,7 +8,7 @@ SERVER = Path(__file__).with_name("hello_server.py")
 
 
 async def main():
-    async with Client(str(SERVER)) as client:
+    async with Client(SERVER) as client:
         print("Tools the server offers:")
         for tool in await client.list_tools():
             print(f"  {tool.name}: {tool.description}")

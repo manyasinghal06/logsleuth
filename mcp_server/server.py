@@ -10,6 +10,7 @@ import tool_metrics
 import tool_traces
 import tool_waterfall
 import tool_logs
+import tool_graph
 
 mcp = FastMCP("logsleuth")
 
@@ -70,6 +71,18 @@ def get_logs(service: str, start: str, end: str,
     """
     return tool_logs.get_logs(service, start, end, min_level, trace_id, limit)
 
+@mcp.tool
+def get_dependency_graph(start: str, end: str, baseline_seconds: int = 45) -> dict:
+    """Show which service calls which, and how each of those calls behaved, for a time window.
+
+    Built from the traces. For every caller -> callee pair it gives the call rate, the share of calls
+    where the caller saw a failure, the share where the called service itself failed, the share where
+    the called service kept working after the caller gave up (a timeout), and p95 times seen by each
+    side. Everything is shown DURING the window and in the BEFORE period, so a pair that stopped
+    being called stands out. Use it to see which service is the origin of a failure and which
+    ones only passed it on. Times are ISO 8601 in UTC. The window can be at most 60 minutes.
+    """
+    return tool_graph.get_dependency_graph(start, end, baseline_seconds)
 
 if __name__ == "__main__":
     mcp.run()

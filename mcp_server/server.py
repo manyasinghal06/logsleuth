@@ -9,6 +9,7 @@ from fastmcp import FastMCP
 import tool_metrics
 import tool_traces
 import tool_waterfall
+import tool_logs
 
 mcp = FastMCP("logsleuth")
 
@@ -54,6 +55,20 @@ def get_trace_waterfall(trace_id: str) -> dict:
     service kept working. Get trace ids from find_traces.
     """
     return tool_waterfall.get_trace_waterfall(trace_id)
+
+@mcp.tool
+def get_logs(service: str, start: str, end: str,
+             min_level: Literal["INFO", "WARNING", "ERROR"] = "WARNING",
+             trace_id: str | None = None, limit: int = 20) -> dict:
+    """Read the application log lines of ONE service for a time window.
+
+    Returns how many lines the service wrote at each level, the most common message patterns
+    among lines at or above min_level (with counts and an example), and the first matching lines.
+    Optionally keep only lines that mention one trace id. Use it to read the actual error message
+    (for example an exception, a pool timeout or an injected failure) after metrics and traces
+    have pointed at a service. Times are ISO 8601 in UTC. At most 50 lines are returned.
+    """
+    return tool_logs.get_logs(service, start, end, min_level, trace_id, limit)
 
 
 if __name__ == "__main__":

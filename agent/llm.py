@@ -1,5 +1,6 @@
 """One place that talks to the Gemini API: rate limiting, retries and a usage log."""
 import json
+import threading
 import time
 from datetime import datetime, timezone
 
@@ -9,6 +10,7 @@ from google.genai import errors
 import config
 
 _last_call = 0.0
+_lock = threading.Lock()   # two analysts can call at once; the lock keeps their calls spaced out
 
 
 def make_client():
@@ -33,10 +35,11 @@ def generate(client, contents, generation_config):
     """One model call. Waits between calls, retries short-lived errors, stops on the daily limit."""
     global _last_call
     for attempt in range(1, 5):
-        wait = config.MIN_SECONDS_BETWEEN_CALLS - (time.time() - _last_call)
-        if wait > 0:
-            time.sleep(wait)
-        _last_call = time.time()
+        with _lock:
+            wait = config.MIN_SECONDS_BETWEEN_CALLS - (time.time() - _last_call)
+            if wait > 0:
+                time.sleep(wait)
+            _last_call = time.time()
         try:
             response = client.models.generate_content(model=config.MODEL, contents=contents,
                                                       config=generation_config)

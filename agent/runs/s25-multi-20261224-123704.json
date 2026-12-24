@@ -1,0 +1,449 @@
+{
+ "scenario_id": "s25",
+ "model": "gemini-3.5-flash-lite",
+ "window": [
+  "2026-12-20T14:27:19.932Z",
+  "2026-12-20T14:29:19.938Z"
+ ],
+ "final_text": "ROOT_CAUSE_SERVICE: inventory-service\nFAULT_TYPE: memory_leak\nCONFIDENCE: high\nEVIDENCE:\n- inventory-service exhibits a steady memory growth rate of 8.79 MB per minute during the incident.\n- inventory-service memory increased to 90.7 MB compared to 73.8 MB before the incident.\n- All other services showed stable memory trends and 0.0% error rates during the incident.\n- inventory-service response times remained low with a p95 of 9.5 ms while successfully processing 8.77 requests per second.",
+ "answer": {
+  "service": "inventory-service",
+  "fault_type": "memory_leak",
+  "confidence": "high"
+ },
+ "forced_stop": false,
+ "steps": [
+  {
+   "agent": "triage",
+   "tool": "query_metrics",
+   "args": {
+    "start": "2026-12-20T14:27:19.932Z",
+    "end": "2026-12-20T14:29:19.938Z"
+   },
+   "chars": 2357,
+   "payload": {
+    "result": {
+     "window": {
+      "start": "2026-12-20T14:27:19Z",
+      "end": "2026-12-20T14:29:19Z",
+      "seconds": 120,
+      "before_seconds": 45
+     },
+     "units": "requests_per_s = requests per second; error_pct = share of requests answered 5xx; p95_ms = 95th percentile response time; memory_growth_mb_per_min = fitted memory trend (a steady positive value on one service only suggests a leak; the BEFORE value is measured over a short period and is noisy, so compare services within the DURING values); db_pool_in_use_max = most database connections held at once (only services with a pool). Each pool holds at most 5 connections, so a value of 5 means the pool was completely full.",
+     "services": [
+      {
+       "service": "api-gateway",
+       "during": {
+        "requests_per_s": 8.77,
+        "error_pct": 0.0,
+        "p95_ms": 242.5,
+        "memory_mb": 76.5,
+        "memory_growth_mb_per_min": -0.35,
+        "db_pool_in_use_max": null
+       },
+       "before": {
+        "requests_per_s": 8.75,
+        "error_pct": 0.0,
+        "p95_ms": 240.8,
+        "memory_mb": 77.7,
+        "memory_growth_mb_per_min": -0.47,
+        "db_pool_in_use_max": null
+       },
+       "change": {
+        "error_pct_points": 0.0,
+        "p95_ratio": 1.01,
+        "memory_growth_mb_per_min": 0.12
+       }
+      },
+      {
+       "service": "order-service",
+       "during": {
+        "requests_per_s": 8.77,
+        "error_pct": 0.0,
+        "p95_ms": 240.7,
+        "memory_mb": 94.1,
+        "memory_growth_mb_per_min": -0.57,
+        "db_pool_in_use_max": null
+       },
+       "before": {
+        "requests_per_s": 8.78,
+        "error_pct": 0.0,
+        "p95_ms": 239.2,
+        "memory_mb": 94.8,
+        "memory_growth_mb_per_min": 15.7,
+        "db_pool_in_use_max": null
+       },
+       "change": {
+        "error_pct_points": 0.0,
+        "p95_ratio": 1.01,
+        "memory_growth_mb_per_min": -16.27
+       }
+      },
+      {
+       "service": "payment-service",
+       "during": {
+        "requests_per_s": 7.78,
+        "error_pct": 0.0,
+        "p95_ms": 235.5,
+        "memory_mb": 68.4,
+        "memory_growth_mb_per_min": 0.09,
+        "db_pool_in_use_max": null
+       },
+       "before": {
+        "requests_per_s": 7.75,
+        "error_pct": 0.0,
+        "p95_ms": 235.6,
+        "memory_mb": 68.3,
+        "memory_growth_mb_per_min": 0.0,
+        "db_pool_in_use_max": null
+       },
+       "change": {
+        "error_pct_points": 0.0,
+        "p95_ratio": 1.0,
+        "memory_growth_mb_per_min": 0.09
+       }
+      },
+      {
+       "service": "inventory-service",
+       "during": {
+        "requests_per_s": 8.77,
+        "error_pct": 0.0,
+        "p95_ms": 9.5,
+        "memory_mb": 90.7,
+        "memory_growth_mb_per_min": 8.79,
+        "db_pool_in_use_max": 0.0
+       },
+       "before": {
+        "requests_per_s": 8.8,
+        "error_pct": 0.0,
+        "p95_ms": 9.5,
+        "memory_mb": 73.8,
+        "memory_growth_mb_per_min": -0.03,
+        "db_pool_in_use_max": 0.0
+       },
+       "change": {
+        "error_pct_points": 0.0,
+        "p95_ratio": 1.0,
+        "memory_growth_mb_per_min": 8.82
+       }
+      }
+     ]
+    }
+   }
+  },
+  {
+   "agent": "triage",
+   "tool": "get_dependency_graph",
+   "args": {
+    "start": "2026-12-20T14:27:19.932Z",
+    "end": "2026-12-20T14:29:19.938Z"
+   },
+   "chars": 1835,
+   "payload": {
+    "result": {
+     "window": {
+      "start": "2026-12-20T14:27:19Z",
+      "end": "2026-12-20T14:29:19Z"
+     },
+     "baseline": {
+      "start": "2026-12-20T14:26:34Z",
+      "end": "2026-12-20T14:27:19Z"
+     },
+     "edges": [
+      {
+       "caller": "api-gateway",
+       "callee": "order-service",
+       "during": {
+        "calls_per_s": 8.77,
+        "calls": 1052,
+        "caller_saw_failure_pct": 0.0,
+        "callee_failed_pct": 0.0,
+        "callee_outlived_caller_pct": 1.3,
+        "caller_p95_ms": 187.7,
+        "callee_p95_ms": 179.5
+       },
+       "before": {
+        "calls_per_s": 8.8,
+        "calls": 396,
+        "caller_saw_failure_pct": 0.0,
+        "callee_failed_pct": 0.0,
+        "callee_outlived_caller_pct": 1.3,
+        "caller_p95_ms": 190.2,
+        "callee_p95_ms": 182.9
+       }
+      },
+      {
+       "caller": "order-service",
+       "callee": "payment-service",
+       "during": {
+        "calls_per_s": 7.82,
+        "calls": 938,
+        "caller_saw_failure_pct": 0.0,
+        "callee_failed_pct": 0.0,
+        "callee_outlived_caller_pct": 0.0,
+        "caller_p95_ms": 150.6,
+        "callee_p95_ms": 145.4
+       },
+       "before": {
+        "calls_per_s": 7.73,
+        "calls": 348,
+        "caller_saw_failure_pct": 0.0,
+        "callee_failed_pct": 0.0,
+        "callee_outlived_caller_pct": 0.0,
+        "caller_p95_ms": 152.3,
+        "callee_p95_ms": 146.9
+       }
+      },
+      {
+       "caller": "order-service",
+       "callee": "inventory-service",
+       "during": {
+        "calls_per_s": 8.77,
+        "calls": 1052,
+        "caller_saw_failure_pct": 0.0,
+        "callee_failed_pct": 0.0,
+        "callee_outlived_caller_pct": 0.0,
+        "caller_p95_ms": 18.5,
+        "callee_p95_ms": 4.2
+       },
+       "before": {
+        "calls_per_s": 8.8,
+        "calls": 396,
+        "caller_saw_failure_pct": 0.0,
+        "callee_failed_pct": 0.0,
+        "callee_outlived_caller_pct": 0.0,
+        "caller_p95_ms": 17.1,
+        "callee_p95_ms": 4.2
+       }
+      }
+     ],
+     "units": "Each edge is one service calling another. caller_saw_failure_pct = share of calls where the caller's own call span failed (error or timeout); callee_failed_pct = share where the called service's span failed; callee_outlived_caller_pct = share where the called service kept working after the caller gave up (timeouts). p95 values are in ms. calls_per_s is the call rate."
+    }
+   }
+  },
+  {
+   "agent": "metrics_agent",
+   "tool": "get_logs",
+   "args": {
+    "start": "2026-12-20T14:27:19Z",
+    "end": "2026-12-20T14:29:19Z",
+    "service": "inventory-service",
+    "min_level": "INFO"
+   },
+   "chars": 3783,
+   "payload": {
+    "result": {
+     "service": "inventory-service",
+     "window": {
+      "start": "2026-12-20T14:27:19Z",
+      "end": "2026-12-20T14:29:19Z"
+     },
+     "min_level": "INFO",
+     "lines_in_window": 1050,
+     "lines_by_level": {
+      "INFO": 1017,
+      "WARNING": 33
+     },
+     "matching_lines": 1050,
+     "message_patterns": [
+      {
+       "level": "INFO",
+       "count": 1017,
+       "first_seen": "2026-12-20T14:27:19.081714331Z",
+       "last_seen": "2026-12-20T14:29:18.830932980Z",
+       "example": "GET /stock/6 -> 200 1.6ms"
+      },
+      {
+       "level": "WARNING",
+       "count": 33,
+       "first_seen": "2026-12-20T14:27:21.388073481Z",
+       "last_seen": "2026-12-20T14:29:08.585208931Z",
+       "example": "GET /stock/845 -> 404 1.3ms"
+      }
+     ],
+     "lines": [
+      {
+       "time": "2026-12-20T14:27:19.081714331Z",
+       "level": "INFO",
+       "trace_id": "40d2e6cf5a6340136199181c3af32129",
+       "message": "GET /stock/6 -> 200 1.6ms"
+      },
+      {
+       "time": "2026-12-20T14:27:19.137517260Z",
+       "level": "INFO",
+       "trace_id": "de3ea920a2af59bdd7bea357f5064e82",
+       "message": "GET /stock/4 -> 200 1.5ms"
+      },
+      {
+       "time": "2026-12-20T14:27:19.357312083Z",
+       "level": "INFO",
+       "trace_id": "8137443e81d79e1819b663640403b486",
+       "message": "GET /stock/6 -> 200 1.6ms"
+      },
+      {
+       "time": "2026-12-20T14:27:19.442230114Z",
+       "level": "INFO",
+       "trace_id": "2568fb456a516bf344c57500aa4c8ff4",
+       "message": "GET /stock/6 -> 200 1.3ms"
+      },
+      {
+       "time": "2026-12-20T14:27:19.656022018Z",
+       "level": "INFO",
+       "trace_id": "be04147db29a411b83ff5b926b05ad50",
+       "message": "GET /stock/4 -> 200 1.5ms"
+      },
+      {
+       "time": "2026-12-20T14:27:19.853074523Z",
+       "level": "INFO",
+       "trace_id": "c133424b30d45332d4eb827aaa3f442d",
+       "message": "GET /stock/2 -> 200 1.8ms"
+      },
+      {
+       "time": "2026-12-20T14:27:19.926976714Z",
+       "level": "INFO",
+       "trace_id": "ddbf15813828f47119e0fac9521760e1",
+       "message": "GET /stock/6 -> 200 1.7ms"
+      },
+      {
+       "time": "2026-12-20T14:27:19.947983379Z",
+       "level": "INFO",
+       "trace_id": "a230ac23bb6255046db7c579d2d40243",
+       "message": "GET /stock/2 -> 200 1.2ms"
+      },
+      {
+       "time": "2026-12-20T14:27:19.971416777Z",
+       "level": "INFO",
+       "trace_id": "5456fa77d64706501402f97b3406c0ec",
+       "message": "GET /stock/6 -> 200 1.9ms"
+      },
+      {
+       "time": "2026-12-20T14:27:20.144281886Z",
+       "level": "INFO",
+       "trace_id": "3bef93c9a39d2fbe8c717a7aa63fa706",
+       "message": "GET /stock/6 -> 200 1.7ms"
+      },
+      {
+       "time": "2026-12-20T14:27:20.353028903Z",
+       "level": "INFO",
+       "trace_id": "4bcbfb3eb47a8ed6b3275aa93955d8bf",
+       "message": "GET /stock/4 -> 200 1.4ms"
+      },
+      {
+       "time": "2026-12-20T14:27:20.395595921Z",
+       "level": "INFO",
+       "trace_id": "e8f477cb5b85cb24b61a521a4ec737fb",
+       "message": "GET /stock/6 -> 200 1.6ms"
+      },
+      {
+       "time": "2026-12-20T14:27:20.424172638Z",
+       "level": "INFO",
+       "trace_id": "7d889a74850abf9282c640edbd826610",
+       "message": "GET /stock/5 -> 200 1.4ms"
+      },
+      {
+       "time": "2026-12-20T14:27:20.578842771Z",
+       "level": "INFO",
+       "trace_id": "babbfc72bb57d8a17f2c2525e9198da3",
+       "message": "GET /stock/4 -> 200 1.4ms"
+      },
+      {
+       "time": "2026-12-20T14:27:20.764678419Z",
+       "level": "INFO",
+       "trace_id": "3fe67e26d90978bc2b3f22e68e0dea82",
+       "message": "GET /stock/4 -> 200 1.7ms"
+      },
+      {
+       "time": "2026-12-20T14:27:20.930955493Z",
+       "level": "INFO",
+       "trace_id": "97c48079e39d5793becc08d8fc6e284d",
+       "message": "GET /stock/6 -> 200 2.5ms"
+      },
+      {
+       "time": "2026-12-20T14:27:20.948366628Z",
+       "level": "INFO",
+       "trace_id": "252b53ae0c916c8e26c0f4c1808ad0a6",
+       "message": "GET /stock/6 -> 200 1.3ms"
+      },
+      {
+       "time": "2026-12-20T14:27:21.071981433Z",
+       "level": "INFO",
+       "trace_id": "757a3f8110ea95034b6877d4b506bfcb",
+       "message": "GET /stock/1 -> 200 1.5ms"
+      },
+      {
+       "time": "2026-12-20T14:27:21.213978428Z",
+       "level": "INFO",
+       "trace_id": "8fc2a2f9ab0516e2be0519364dee9d66",
+       "message": "GET /stock/6 -> 200 1.3ms"
+      },
+      {
+       "time": "2026-12-20T14:27:21.388073481Z",
+       "level": "WARNING",
+       "trace_id": "63378f95b15ea51f01733e8a7c92a765",
+       "message": "GET /stock/845 -> 404 1.3ms"
+      }
+     ],
+     "warnings": [],
+     "units": "Times are UTC. message_patterns groups similar messages (numbers and ids replaced by <n> and <id>) with how often each happened. 'lines' shows the first matching lines."
+    }
+   }
+  }
+ ],
+ "usage": {
+  "model_calls": 5,
+  "prompt_tokens": 13985,
+  "answer_tokens": 583,
+  "thinking_tokens": 0
+ },
+ "usage_by_node": [
+  {
+   "node": "triage",
+   "prompt_tokens": 2195,
+   "answer_tokens": 121,
+   "thinking_tokens": 0
+  },
+  {
+   "node": "metrics_agent",
+   "prompt_tokens": 2862,
+   "answer_tokens": 76,
+   "thinking_tokens": 0
+  },
+  {
+   "node": "metrics_agent",
+   "prompt_tokens": 5254,
+   "answer_tokens": 129,
+   "thinking_tokens": 0
+  },
+  {
+   "node": "trace_agent",
+   "prompt_tokens": 3071,
+   "answer_tokens": 104,
+   "thinking_tokens": 0
+  },
+  {
+   "node": "conclude",
+   "prompt_tokens": 603,
+   "answer_tokens": 153,
+   "thinking_tokens": 0
+  }
+ ],
+ "triage": {
+  "suspects": [
+   {
+    "service": "inventory-service",
+    "reason": "It exhibits a steady memory growth rate of 8.79 MB per minute during the incident."
+   }
+  ],
+  "symptoms": [
+   "inventory-service shows continuous memory growth of 8.79 MB per minute during the incident",
+   "All services maintained an error percentage of 0.0 during the incident",
+   "Response times and request rates across all services remained stable"
+  ]
+ },
+ "metrics_report": "SUSPECT_SERVICE: inventory-service\nFAULT_HINT: memory_leak\nCONFIDENCE: high\nFINDINGS:\n- inventory-service exhibits a steady memory growth rate of 8.79 MB per minute during the incident.\n- inventory-service memory increased to 90.7 MB compared to 73.8 MB before the incident.\n- All other services showed stable memory trends and 0.0% error rates during the incident.\n- inventory-service response times remained low (p95 of 9.5 ms) while successfully processing 8.77 requests per second.",
+ "trace_report": "SUSPECT_SERVICE: inventory-service\nFAULT_HINT: memory_leak\nCONFIDENCE: high\nFINDINGS:\n- inventory-service shows a memory growth rate of 8.79 MB per minute during the incident.\n- inventory-service memory increased to 90.7 MB from a baseline of 73.8 MB.\n- All services maintained an error percentage of 0.0 during the incident.\n- Response times and request rates across all services remained stable.",
+ "key": {
+  "service": "inventory-service",
+  "fault_type": "memory_leak"
+ }
+}

@@ -20,6 +20,7 @@ from pydantic import ValidationError
 import config
 import llm
 import prompts
+import tracing
 from loop import load_scenario, parse_answer, run_tool
 from schemas import Conclusion, TriageReport
 from specialist import run_specialist, usage_record
@@ -105,7 +106,8 @@ def make_nodes(llm_client, mcp, mcp_tools) -> dict:
             return {"conclusion": None, "final_text": "(the lead engineer gave no valid answer)", "usage_log": [usage]}
         return {"conclusion": answer.model_dump(), "final_text": render(answer), "usage_log": [usage]}
 
-    return {"triage": triage, "metrics_agent": metrics_agent, "trace_agent": trace_agent, "conclude": conclude}
+    return tracing.nodes({"triage": triage, "metrics_agent": metrics_agent, "trace_agent": trace_agent,
+                          "conclude": conclude})
 
 
 def build_graph(llm_client, mcp, mcp_tools):

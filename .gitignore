@@ -4,3 +4,7 @@ __pycache__/
 .env
 .vscode/.venv/
 .venv/
+
+agent/runs/
+
+.vscode/

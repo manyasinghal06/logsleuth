@@ -86,8 +86,9 @@ def query_metrics(start: str, end: str, baseline_seconds: int = 45, service: str
                    "before_seconds": baseline_seconds},
         "units": ("requests_per_s = requests per second; error_pct = share of requests answered 5xx; "
                   "p95_ms = 95th percentile response time; memory_growth_mb_per_min = fitted memory trend "
-                "(a steady positive value on one service only suggests a leak; the BEFORE value is measured "
+                  "(a steady positive value on one service only suggests a leak; the BEFORE value is measured "
                   "over a short period and is noisy, so compare services within the DURING values); "
-                  "db_pool_in_use_max = most database connections held at once (only services with a pool)."),
+                  "db_pool_in_use_max = most database connections held at once (only services with a pool). "
+                  "Each pool holds at most 5 connections, so a value of 5 means the pool was completely full."),
         "services": rows,
     }

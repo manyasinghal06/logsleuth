@@ -18,6 +18,7 @@ from langgraph.graph import END, START, StateGraph
 
 import multi_agent
 import prompts
+import tracing
 import verifier
 from multi_agent import State, make_nodes, render, structured_call
 from schemas import Conclusion
@@ -80,8 +81,8 @@ def build_graph(llm_client, mcp, mcp_tools):
     graph = StateGraph(VState)
     for name, function in nodes.items():
         graph.add_node(name, function)
-    graph.add_node("verify", verify)
-    graph.add_node("reconsider", reconsider)
+    graph.add_node("verify", tracing.node("verify", verify))
+    graph.add_node("reconsider", tracing.node("reconsider", reconsider))
     graph.add_edge(START, "triage")
     graph.add_edge("triage", "metrics_agent")
     graph.add_edge("triage", "trace_agent")

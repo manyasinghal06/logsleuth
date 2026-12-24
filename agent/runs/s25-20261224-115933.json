@@ -1,0 +1,331 @@
+{
+ "scenario_id": "s25",
+ "model": "gemini-3.5-flash-lite",
+ "window": [
+  "2026-12-20T14:27:19.932Z",
+  "2026-12-20T14:29:19.938Z"
+ ],
+ "final_text": "ROOT_CAUSE_SERVICE: inventory-service\nFAULT_TYPE: memory_leak\nCONFIDENCE: high\nEVIDENCE:\n- inventory-service had a positive memory growth trend of 8.79 MB/min during the incident window (2026-12-20T14:27:19.932Z to 2026-12-20T14:29:19.938Z), whereas other services showed stable or negative memory growth.\n- inventory-service memory usage increased from 73.8 MB to 90.7 MB during the incident.",
+ "answer": {
+  "service": "inventory-service",
+  "fault_type": "memory_leak",
+  "confidence": "high"
+ },
+ "forced_stop": false,
+ "steps": [
+  {
+   "step": 1,
+   "tool": "query_metrics",
+   "args": {
+    "end": "2026-12-20T14:29:19.938Z",
+    "start": "2026-12-20T14:27:19.932Z"
+   },
+   "chars": 2266,
+   "payload": {
+    "result": {
+     "window": {
+      "start": "2026-12-20T14:27:19Z",
+      "end": "2026-12-20T14:29:19Z",
+      "seconds": 120,
+      "before_seconds": 45
+     },
+     "units": "requests_per_s = requests per second; error_pct = share of requests answered 5xx; p95_ms = 95th percentile response time; memory_growth_mb_per_min = fitted memory trend (a steady positive value on one service only suggests a leak; the BEFORE value is measured over a short period and is noisy, so compare services within the DURING values); db_pool_in_use_max = most database connections held at once (only services with a pool).",
+     "services": [
+      {
+       "service": "api-gateway",
+       "during": {
+        "requests_per_s": 8.77,
+        "error_pct": 0.0,
+        "p95_ms": 242.5,
+        "memory_mb": 76.5,
+        "memory_growth_mb_per_min": -0.35,
+        "db_pool_in_use_max": null
+       },
+       "before": {
+        "requests_per_s": 8.75,
+        "error_pct": 0.0,
+        "p95_ms": 240.8,
+        "memory_mb": 77.7,
+        "memory_growth_mb_per_min": -0.47,
+        "db_pool_in_use_max": null
+       },
+       "change": {
+        "error_pct_points": 0.0,
+        "p95_ratio": 1.01,
+        "memory_growth_mb_per_min": 0.12
+       }
+      },
+      {
+       "service": "order-service",
+       "during": {
+        "requests_per_s": 8.77,
+        "error_pct": 0.0,
+        "p95_ms": 240.7,
+        "memory_mb": 94.1,
+        "memory_growth_mb_per_min": -0.57,
+        "db_pool_in_use_max": null
+       },
+       "before": {
+        "requests_per_s": 8.78,
+        "error_pct": 0.0,
+        "p95_ms": 239.2,
+        "memory_mb": 94.8,
+        "memory_growth_mb_per_min": 15.7,
+        "db_pool_in_use_max": null
+       },
+       "change": {
+        "error_pct_points": 0.0,
+        "p95_ratio": 1.01,
+        "memory_growth_mb_per_min": -16.27
+       }
+      },
+      {
+       "service": "payment-service",
+       "during": {
+        "requests_per_s": 7.78,
+        "error_pct": 0.0,
+        "p95_ms": 235.5,
+        "memory_mb": 68.4,
+        "memory_growth_mb_per_min": 0.09,
+        "db_pool_in_use_max": null
+       },
+       "before": {
+        "requests_per_s": 7.75,
+        "error_pct": 0.0,
+        "p95_ms": 235.6,
+        "memory_mb": 68.3,
+        "memory_growth_mb_per_min": 0.0,
+        "db_pool_in_use_max": null
+       },
+       "change": {
+        "error_pct_points": 0.0,
+        "p95_ratio": 1.0,
+        "memory_growth_mb_per_min": 0.09
+       }
+      },
+      {
+       "service": "inventory-service",
+       "during": {
+        "requests_per_s": 8.77,
+        "error_pct": 0.0,
+        "p95_ms": 9.5,
+        "memory_mb": 90.7,
+        "memory_growth_mb_per_min": 8.79,
+        "db_pool_in_use_max": 0.0
+       },
+       "before": {
+        "requests_per_s": 8.8,
+        "error_pct": 0.0,
+        "p95_ms": 9.5,
+        "memory_mb": 73.8,
+        "memory_growth_mb_per_min": -0.03,
+        "db_pool_in_use_max": 0.0
+       },
+       "change": {
+        "error_pct_points": 0.0,
+        "p95_ratio": 1.0,
+        "memory_growth_mb_per_min": 8.82
+       }
+      }
+     ]
+    }
+   }
+  },
+  {
+   "step": 2,
+   "tool": "get_logs",
+   "args": {
+    "end": "2026-12-20T14:29:19.938Z",
+    "start": "2026-12-20T14:27:19.932Z",
+    "min_level": "WARNING",
+    "service": "inventory-service"
+   },
+   "chars": 3710,
+   "payload": {
+    "result": {
+     "service": "inventory-service",
+     "window": {
+      "start": "2026-12-20T14:27:19Z",
+      "end": "2026-12-20T14:29:19Z"
+     },
+     "min_level": "WARNING",
+     "lines_in_window": 1050,
+     "lines_by_level": {
+      "INFO": 1017,
+      "WARNING": 33
+     },
+     "matching_lines": 33,
+     "message_patterns": [
+      {
+       "level": "WARNING",
+       "count": 33,
+       "first_seen": "2026-12-20T14:27:21.388073481Z",
+       "last_seen": "2026-12-20T14:29:08.585208931Z",
+       "example": "GET /stock/845 -> 404 1.3ms"
+      }
+     ],
+     "lines": [
+      {
+       "time": "2026-12-20T14:27:21.388073481Z",
+       "level": "WARNING",
+       "trace_id": "63378f95b15ea51f01733e8a7c92a765",
+       "message": "GET /stock/845 -> 404 1.3ms"
+      },
+      {
+       "time": "2026-12-20T14:27:29.898028154Z",
+       "level": "WARNING",
+       "trace_id": "6fa317e0c51cf350f6ad2de56aaa3b45",
+       "message": "GET /stock/753 -> 404 2.2ms"
+      },
+      {
+       "time": "2026-12-20T14:27:30.788798702Z",
+       "level": "WARNING",
+       "trace_id": "910a574c80caf9d17b6993bf985d96c4",
+       "message": "GET /stock/188 -> 404 3.0ms"
+      },
+      {
+       "time": "2026-12-20T14:27:39.527075270Z",
+       "level": "WARNING",
+       "trace_id": "19c181b2d2fa3473f77cdc4566b697ce",
+       "message": "GET /stock/815 -> 404 1.7ms"
+      },
+      {
+       "time": "2026-12-20T14:27:40.476342803Z",
+       "level": "WARNING",
+       "trace_id": "7ac93a2c3787c73770db98f00990a3e8",
+       "message": "GET /stock/662 -> 404 1.6ms"
+      },
+      {
+       "time": "2026-12-20T14:27:46.141748608Z",
+       "level": "WARNING",
+       "trace_id": "86846bb6c41451130e0ebcab64a34f47",
+       "message": "GET /stock/674 -> 404 1.3ms"
+      },
+      {
+       "time": "2026-12-20T14:27:46.557333515Z",
+       "level": "WARNING",
+       "trace_id": "2bf30f3b04dd4bb93ebc13ee3898c08c",
+       "message": "GET /stock/556 -> 404 1.9ms"
+      },
+      {
+       "time": "2026-12-20T14:27:47.190947812Z",
+       "level": "WARNING",
+       "trace_id": "19a396d97437e746cea03c7196dee83a",
+       "message": "GET /stock/578 -> 404 2.5ms"
+      },
+      {
+       "time": "2026-12-20T14:27:47.353501315Z",
+       "level": "WARNING",
+       "trace_id": "b61ead302fefd5ee62aa0b5eb3056be9",
+       "message": "GET /stock/360 -> 404 2.3ms"
+      },
+      {
+       "time": "2026-12-20T14:27:47.818001859Z",
+       "level": "WARNING",
+       "trace_id": "b0bfa0b1bd0f32676ff9d432ec63fa6c",
+       "message": "GET /stock/153 -> 404 2.4ms"
+      },
+      {
+       "time": "2026-12-20T14:27:48.124971024Z",
+       "level": "WARNING",
+       "trace_id": "83d45756fc05104820ec2d426f492b11",
+       "message": "GET /stock/912 -> 404 2.1ms"
+      },
+      {
+       "time": "2026-12-20T14:27:50.474315322Z",
+       "level": "WARNING",
+       "trace_id": "27e53bbcd7e15bdbb30e6c3e91669d23",
+       "message": "GET /stock/150 -> 404 2.4ms"
+      },
+      {
+       "time": "2026-12-20T14:27:52.128859898Z",
+       "level": "WARNING",
+       "trace_id": "f9e2e8fa458dcccd0976b57b3d7c95b2",
+       "message": "GET /stock/935 -> 404 1.3ms"
+      },
+      {
+       "time": "2026-12-20T14:27:52.973595745Z",
+       "level": "WARNING",
+       "trace_id": "e1027fae5b9795e7a76f62750d25031d",
+       "message": "GET /stock/967 -> 404 1.7ms"
+      },
+      {
+       "time": "2026-12-20T14:28:02.502522277Z",
+       "level": "WARNING",
+       "trace_id": "ba3472fd88f1fbc598f7e2901a21b6dd",
+       "message": "GET /stock/339 -> 404 5.6ms"
+      },
+      {
+       "time": "2026-12-20T14:28:05.467356858Z",
+       "level": "WARNING",
+       "trace_id": "baffa813eb9dd17255087c74addc862e",
+       "message": "GET /stock/829 -> 404 5.4ms"
+      },
+      {
+       "time": "2026-12-20T14:28:07.688310617Z",
+       "level": "WARNING",
+       "trace_id": "578049d7c0caeb338db9addab93ede1b",
+       "message": "GET /stock/126 -> 404 2.3ms"
+      },
+      {
+       "time": "2026-12-20T14:28:10.217083746Z",
+       "level": "WARNING",
+       "trace_id": "d4656a457d4a3e327c114c8b975301f3",
+       "message": "GET /stock/821 -> 404 1.5ms"
+      },
+      {
+       "time": "2026-12-20T14:28:12.381490204Z",
+       "level": "WARNING",
+       "trace_id": "2375c9307f37b305a363173f02cdcf78",
+       "message": "GET /stock/576 -> 404 1.3ms"
+      },
+      {
+       "time": "2026-12-20T14:28:13.906927624Z",
+       "level": "WARNING",
+       "trace_id": "785f477acbce3a44f5987b58306d9d60",
+       "message": "GET /stock/601 -> 404 2.7ms"
+      }
+     ],
+     "warnings": [],
+     "units": "Times are UTC. message_patterns groups similar messages (numbers and ids replaced by <n> and <id>) with how often each happened. 'lines' shows the first matching lines."
+    }
+   }
+  },
+  {
+   "step": 3,
+   "tool": "find_traces",
+   "args": {
+    "kind": "failing",
+    "start": "2026-12-20T14:27:19.932Z",
+    "end": "2026-12-20T14:29:19.938Z"
+   },
+   "chars": 326,
+   "payload": {
+    "result": {
+     "window": {
+      "start": "2026-12-20T14:27:19Z",
+      "end": "2026-12-20T14:29:19Z"
+     },
+     "kind": "failing",
+     "service_filter": null,
+     "traces_in_window": 1053,
+     "matching_traces": 0,
+     "shown": 0,
+     "order": "earliest first",
+     "traces": [],
+     "next_step": "Call get_trace_waterfall with a trace_id to see where the time went or what failed first."
+    }
+   }
+  }
+ ],
+ "usage": {
+  "model_calls": 4,
+  "prompt_tokens": 13512,
+  "answer_tokens": 365,
+  "thinking_tokens": 0
+ },
+ "key": {
+  "service": "inventory-service",
+  "fault_type": "memory_leak"
+ }
+}

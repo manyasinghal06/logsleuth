@@ -1,30 +1,37 @@
 """7A: the LogSleuth backend. A small web server that the dashboard (7C) will talk to.
 
 Run it from the project root:
-    python -m uvicorn backend.main:app --reload --reload-dir backend --port 8000
+    python -m uvicorn backend.main:app --reload --reload-dir backend --port 8100
 
 What it offers now:
     GET /api/health        is the server alive?
     GET /api/scenarios     the incidents you can investigate: id and time window only. The answer key is NOT included.
+    GET /api/replays       which saved investigations can be replayed (scenario id -> agent versions)
+    GET /api/investigate/{scenario_id}/stream?mode=replay&version=verified&speed=1
+                           plays back a saved investigation as live events (the contract is in backend/events.py)
     GET /api/demo-stream   a toy live stream that sends one message a second, to prove that live streaming works
     GET /demo              a tiny test page that listens to that stream in your browser
+    GET /replay            a test page that plays a saved investigation and prints every event it receives
     GET /docs              FastAPI's automatic page for trying the endpoints
-In 7B this file grows the real investigation stream (the same mechanism as the toy one).
+Live mode (the agent really running) is added after the full benchmark runs have finished.
 """
 import asyncio
 import json
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import FastAPI, HTTPException, Path as PathParam, Query
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse, StreamingResponse
+
+from . import replay
+from .events import make
 
 ROOT = Path(__file__).resolve().parents[1]
 GROUND_TRUTH = ROOT / "evals" / "ground_truth.jsonl"
 
 app = FastAPI(title="LogSleuth backend")
 
-# The dashboard will run at http://localhost:3000 and this server at http://localhost:8000. A browser refuses to let a
+# The dashboard will run at http://localhost:3000 and this server at http://localhost:8100. A browser refuses to let a
 # page call a different address unless that server says it is allowed. This is called CORS.
 app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:3000", "http://127.0.0.1:3000"],
                    allow_methods=["GET"], allow_headers=["*"])
@@ -56,6 +63,38 @@ def scenarios() -> list:
             record = json.loads(line)
             rows.append({"id": record["scenario_id"], "start": record["started_at"], "end": record["ended_at"]})
     return sorted(rows, key=lambda row: row["id"])
+
+
+@app.get("/api/replays")
+def replays() -> dict:
+    return replay.available()
+
+
+@app.get("/api/investigate/{scenario_id}/stream")
+async def investigate_stream(
+        scenario_id: str = PathParam(pattern=r"^s\d{1,3}$"),          # only ids like s06: it is used to find files
+        mode: str = Query("replay", pattern="^(replay|live)$"),
+        version: str = Query("verified", pattern="^(single|multi|verified)$"),
+        speed: float = Query(1.0, ge=0, le=20)):                        # 0 = no pauses at all, 2 = twice as fast
+    if mode == "live":
+        raise HTTPException(status_code=501, detail="live mode is not built yet; use mode=replay")
+    path = replay.find_run(scenario_id, version)
+
+    async def events():
+        if path is None:
+            yield sse(*make("error", message=f"No saved '{version}' run for {scenario_id}. "
+                                             f"Run: python agent/batch.py {version} --ids {scenario_id}"))
+            return
+        try:
+            timeline = replay.events_from_run(json.loads(path.read_text()), version, scenario_id)
+        except Exception as problem:                                    # a damaged or unexpected file
+            yield sse(*make("error", message=f"Could not read {path.name}: {type(problem).__name__}: {problem}"))
+            return
+        for (name, data), pause in timeline:
+            if speed > 0 and pause > 0:
+                await asyncio.sleep(pause / speed)
+            yield sse(name, data)
+    return stream(events())
 
 
 @app.get("/api/demo-stream")
@@ -95,3 +134,34 @@ DEMO_PAGE = """<!doctype html>
 @app.get("/demo", response_class=HTMLResponse)
 def demo_page() -> str:
     return DEMO_PAGE
+
+
+REPLAY_PAGE = """<!doctype html>
+<html><body style="font-family: sans-serif; max-width: 60rem; margin: 2rem auto">
+<h2>LogSleuth replay test</h2>
+<p>Scenario <input id="scenario" value="s06" size="5">
+ agent <select id="version"><option>verified</option><option>multi</option><option>single</option></select>
+ speed <select id="speed"><option>1</option><option>3</option><option>10</option><option>0</option></select>
+ <button id="start">Play</button></p>
+<pre id="log" style="background:#f4f4f4; padding:1rem; white-space:pre-wrap"></pre>
+<script>
+  const log = document.getElementById("log");
+  const names = ["run_started","step_started","tool_call","suspect_update","step_finished","final_answer","done","error"];
+  document.getElementById("start").onclick = () => {
+    log.textContent = "";
+    const id = document.getElementById("scenario").value.trim();
+    const version = document.getElementById("version").value;
+    const speed = document.getElementById("speed").value;
+    const source = new EventSource(`/api/investigate/${id}/stream?mode=replay&version=${version}&speed=${speed}`);
+    names.forEach((name) => source.addEventListener(name, (e) => {
+      log.textContent += name.padEnd(15) + e.data.slice(0, 230) + "\\n";
+      if (name === "done" || name === "error") source.close();
+    }));
+    source.onerror = () => source.close();
+  };
+</script></body></html>"""
+
+
+@app.get("/replay", response_class=HTMLResponse)
+def replay_page() -> str:
+    return REPLAY_PAGE

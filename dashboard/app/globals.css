@@ -49,7 +49,7 @@ code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-siz
 
 .columns { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 18px; align-items: start; }
 @media (max-width: 860px) { .columns { grid-template-columns: 1fr; } }
-aside { position: sticky; top: 16px; }
+aside { display: flex; flex-direction: column; gap: 14px; }
 
 .timeline { display: flex; flex-direction: column; gap: 12px; }
 .card { background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--line); border-radius: 8px; padding: 12px 14px; }
@@ -78,3 +78,17 @@ summary { cursor: pointer; color: var(--accent); }
 .big { font-size: 1.5rem; font-weight: 700; margin: 4px 0; }
 .note { background: var(--soft); border-radius: 6px; padding: 8px 10px; font-size: 0.9rem; margin-top: 10px; }
 .key { margin-top: 14px; padding-top: 10px; border-top: 1px dashed var(--line); }
+
+/* 7D: the service map */
+.map-panel .map { height: 340px; }
+.svc-node { width: 150px; padding: 8px 10px; text-align: center; background: #fff; border: 2px solid var(--line); border-radius: 8px; font-size: 0.8rem; }
+.svc-name { font-weight: 700; font-size: 0.85rem; }
+.svc-state { color: var(--muted); }
+.svc-fault { margin-top: 2px; font-family: ui-monospace, Consolas, monospace; font-size: 0.75rem; }
+.svc-actual { margin-top: 3px; color: var(--good); font-weight: 700; }
+.svc-node.mention { border-color: #d29922; background: #fff8e6; }
+.svc-node.suspect { border-color: #d9480f; background: #fff0e8; }
+.svc-node.suspect .svc-state { color: #9a3412; font-weight: 600; }
+.svc-node.final { border-color: var(--warn); border-width: 3px; background: #fdecea; }
+.svc-node.final .svc-state { color: var(--warn); font-weight: 700; }
+.hidden-handle { opacity: 0; pointer-events: none; }

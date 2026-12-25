@@ -5,6 +5,7 @@ import { API_URL, fetchReplays, fetchScenarios } from "@/lib/api";
 import { useInvestigation } from "@/lib/useInvestigation";
 import AnswerCard from "./AnswerCard";
 import Controls from "./Controls";
+import ServiceMap from "./ServiceMap";
 import Timeline from "./Timeline";
 
 export default function Dashboard() {
@@ -53,6 +54,7 @@ export default function Dashboard() {
       <div className="columns">
         <Timeline cards={state.cards} status={state.status} />
         <aside>
+          <ServiceMap state={state} />
           <AnswerCard answer={state.answer} done={state.done} status={state.status} error={state.error} />
         </aside>
       </div>

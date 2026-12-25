@@ -23,7 +23,7 @@ from fastapi import FastAPI, HTTPException, Path as PathParam, Query
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse, StreamingResponse
 
-from . import replay
+from . import benchmark, replay
 from .events import make
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -68,6 +68,10 @@ def scenarios() -> list:
 @app.get("/api/replays")
 def replays() -> dict:
     return replay.available()
+
+@app.get("/api/benchmark")
+def benchmark_summary() -> dict:
+    return benchmark.summary()
 
 
 @app.get("/api/investigate/{scenario_id}/stream")

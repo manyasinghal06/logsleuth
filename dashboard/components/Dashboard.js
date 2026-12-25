@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { API_URL, fetchReplays, fetchScenarios } from "@/lib/api";
 import { useInvestigation } from "@/lib/useInvestigation";
 import AnswerCard from "./AnswerCard";
+import BenchmarkCharts from "./BenchmarkCharts";
 import Controls from "./Controls";
 import ServiceMap from "./ServiceMap";
 import Timeline from "./Timeline";
@@ -13,6 +14,7 @@ export default function Dashboard() {
   const [scenarios, setScenarios] = useState([]);
   const [replays, setReplays] = useState({});
   const [loadError, setLoadError] = useState(null);
+  const [view, setView] = useState("investigation"); // which tab is showing
   const [choice, setChoice] = useState({ scenario: "", version: "verified", speed: "3" });
 
   // Once, when the page opens: ask the backend which incidents exist and which have a saved run.
@@ -37,27 +39,38 @@ export default function Dashboard() {
         <p className="muted">An AI agent investigates a failing microservice system. Replay of saved investigations.</p>
       </header>
 
-      {loadError ? (
-        <section className="panel error-box">{loadError}</section>
-      ) : (
-        <Controls
-          scenarios={scenarios}
-          replays={replays}
-          choice={choice}
-          onChange={setChoice}
-          running={running}
-          onStart={() => start(choice.scenario, choice.version, choice.speed)}
-          onStop={stop}
-        />
-      )}
+      <nav className="tabs">
+        <button className={`tab ${view === "investigation" ? "active" : ""}`} onClick={() => setView("investigation")}>Investigation</button>
+        <button className={`tab ${view === "benchmark" ? "active" : ""}`} onClick={() => setView("benchmark")}>Benchmark</button>
+      </nav>
 
-      <div className="columns">
-        <Timeline cards={state.cards} status={state.status} />
-        <aside>
-          <ServiceMap state={state} />
-          <AnswerCard answer={state.answer} done={state.done} status={state.status} error={state.error} />
-        </aside>
-      </div>
+      {view === "benchmark" ? (
+        <BenchmarkCharts />
+      ) : (
+        <>
+          {loadError ? (
+            <section className="panel error-box">{loadError}</section>
+          ) : (
+            <Controls
+              scenarios={scenarios}
+              replays={replays}
+              choice={choice}
+              onChange={setChoice}
+              running={running}
+              onStart={() => start(choice.scenario, choice.version, choice.speed)}
+              onStop={stop}
+            />
+          )}
+
+          <div className="columns">
+            <Timeline cards={state.cards} status={state.status} />
+            <aside>
+              <ServiceMap state={state} />
+              <AnswerCard answer={state.answer} done={state.done} status={state.status} error={state.error} />
+            </aside>
+          </div>
+        </>
+      )}
     </main>
   );
 }

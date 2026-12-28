@@ -9,6 +9,15 @@ async function getJson(path) {
 }
 
 // [{id, number, title, blurb, kind, start, end}] and, with spoilers, also {cause: {service, fault_type}}
+// A free server falls asleep when nobody uses it and needs up to a minute to wake up. So loading is simply tried again
+// every few seconds for a while, instead of showing an error straight away.
+export function keepTrying(load, tries = 30, waitMs = 4000) {
+  return load().catch((error) => {
+    if (tries <= 1) return Promise.reject(error);
+    return new Promise((resolve) => setTimeout(resolve, waitMs)).then(() => keepTrying(load, tries - 1, waitMs));
+  });
+}
+
 export const fetchScenarios = (spoilers = false) => getJson(`/api/scenarios?spoilers=${spoilers}`);
 export const fetchReplays = () => getJson("/api/replays"); // {s06: ["single", "verified"], ...}
 export const fetchHealth = () => getJson("/api/health");

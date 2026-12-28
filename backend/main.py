@@ -22,6 +22,7 @@ What it offers now:
     GET /docs              FastAPI's automatic page for trying the endpoints
 """
 import asyncio
+import os
 import json
 from pathlib import Path
 
@@ -34,7 +35,13 @@ from .labels import describe
 from .events import make
 
 ROOT = Path(__file__).resolve().parents[1]
-ALLOWED_ORIGINS = ["http://localhost:3000", "http://127.0.0.1:3000"]
+# Which web pages may talk to this server. On a public server add your dashboard's address (no trailing slash) in the
+# CORS_ORIGINS setting, for example https://logsleuth.vercel.app (several addresses: separate them with commas).
+ALLOWED_ORIGINS = ["http://localhost:3000", "http://127.0.0.1:3000"] + [
+    origin.strip().rstrip("/") for origin in os.environ.get("CORS_ORIGINS", "").split(",") if origin.strip()]
+# Demo mode (LOGSLEUTH_DEMO=1) is for the public server: saved runs and benchmark only. Break the shop is switched off,
+# because there is no shop there, and nobody on the internet may spend the Gemini key.
+DEMO = os.environ.get("LOGSLEUTH_DEMO") == "1"
 GROUND_TRUTH = ROOT / "evals" / "ground_truth.jsonl"
 
 app = FastAPI(title="LogSleuth backend")
@@ -58,7 +65,7 @@ def stream(generator) -> StreamingResponse:
 
 @app.get("/api/health")
 def health() -> dict:
-    return {"status": "ok"}
+    return {"status": "ok", "demo": DEMO}
 
 
 @app.get("/api/scenarios")
@@ -123,16 +130,22 @@ def same_site(request: Request) -> bool:
 
 @app.get("/api/live/failures")
 def live_failures() -> list:
+    if DEMO:
+        raise HTTPException(status_code=404, detail="Break the shop is switched off on this server")
     return failures.public()
 
 
 @app.get("/api/live/status")
 async def live_status() -> dict:
+    if DEMO:
+        raise HTTPException(status_code=404, detail="Break the shop is switched off on this server")
     return await live.status()
 
 
 @app.post("/api/live/restore")
 async def live_restore(request: Request) -> dict:
+    if DEMO:
+        raise HTTPException(status_code=404, detail="Break the shop is switched off on this server")
     if not same_site(request):
         raise HTTPException(status_code=403, detail="not allowed from this page")
     try:
@@ -146,6 +159,8 @@ async def live_stream(request: Request,
                       failure: str = Query(pattern=r"^[a-z0-9-]{1,40}$"),
                       version: str = Query("verified", pattern="^(single|multi|verified)$"),
                       hold: int = Query(live.HOLD_SECONDS, ge=live.MIN_HOLD, le=300)):
+    if DEMO:
+        raise HTTPException(status_code=404, detail="Break the shop is switched off on this server")
     if not same_site(request):
         raise HTTPException(status_code=403, detail="not allowed from this page")
 

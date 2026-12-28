@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { API_URL, fetchFailures, fetchHealth, fetchLiveStatus, fetchReplays, fetchScenarios, restoreShop } from "@/lib/api";
+import { useEffect, useRef, useState } from "react";
+import { API_URL, fetchFailures, fetchHealth, fetchLiveStatus, fetchReplays, fetchScenarios, keepTrying, restoreShop } from "@/lib/api";
 import { useInvestigation } from "@/lib/useInvestigation";
 import { STAGES } from "@/lib/services";
 import AgentFlow from "./AgentFlow";
@@ -22,6 +22,8 @@ export default function Dashboard() {
   const [results, setResults] = useState({}); // "s06:verified" -> true (agent right) or false (agent wrong)
   const [spoilers, setSpoilers] = useState(false); // show the real causes in the list?
   const [online, setOnline] = useState(null); // is the backend answering?
+  const [demo, setDemo] = useState(false); // a public demo server: saved runs only, no live shop
+  const everOnline = useRef(false); // false while a sleeping free server is still waking up
   const [loadError, setLoadError] = useState(null);
   const [selectedStep, setSelectedStep] = useState(null); // the agent box that was clicked
   const [view, setView] = useState("investigation"); // which tab is showing
@@ -32,12 +34,12 @@ export default function Dashboard() {
 
   // The incident list. Asked again when the spoilers box is ticked, because then the backend adds the real causes.
   useEffect(() => {
-    fetchScenarios(spoilers)
+    keepTrying(() => fetchScenarios(spoilers))
       .then((list) => { setScenarios(list); setLoadError(null); })
       .catch(() => setLoadError(`Could not reach the backend at ${API_URL}. Start it with: python -m uvicorn backend.main:app --reload --reload-dir backend --port 8100`));
   }, [spoilers]);
 
-  useEffect(() => { fetchReplays().then(setReplays).catch(() => {}); }, []);
+  useEffect(() => { keepTrying(fetchReplays).then(setReplays).catch(() => {}); }, []);
 
   // Once both lists are here, start on the first incident that has a saved run.
   useEffect(() => {
@@ -67,7 +69,9 @@ export default function Dashboard() {
 
   // Is the backend alive? Asked every 5 seconds, for the small light in the top bar.
   useEffect(() => {
-    const check = () => fetchHealth().then(() => setOnline(true)).catch(() => setOnline(false));
+    const check = () => fetchHealth()
+      .then((health) => { everOnline.current = true; setDemo(Boolean(health.demo)); setOnline(true); })
+      .catch(() => setOnline(false));
     check();
     const timer = setInterval(check, 5000);
     return () => clearInterval(timer);
@@ -119,12 +123,13 @@ export default function Dashboard() {
           </div>
           <nav className="tabs">
             <button className={`tab ${view === "investigation" ? "active" : ""}`} onClick={() => switchView("investigation")}>Investigation</button>
-            <button className={`tab ${view === "live" ? "active" : ""}`} onClick={() => switchView("live")}>💥 Break the shop</button>
+            {!demo && <button className={`tab ${view === "live" ? "active" : ""}`} onClick={() => switchView("live")}>💥 Break the shop</button>}
             <button className={`tab ${view === "benchmark" ? "active" : ""}`} onClick={() => switchView("benchmark")}>Benchmark</button>
           </nav>
           <div className={`health ${online === null ? "" : online ? "up" : "down"}`}>
             <span className="dot" />
-            {online === null ? "Checking…" : online ? "API online" : "API offline"}
+            {online === null ? "Checking…" : online ? (demo ? "API online · demo" : "API online")
+              : everOnline.current ? "API offline" : "Waking the free server… up to 1 min"}
           </div>
         </div>
       </header>

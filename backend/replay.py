@@ -24,6 +24,8 @@ def find_run(scenario_id: str, version: str):
     patterns = [f"{version}-{scenario_id}-run*.json"]
     patterns.append(f"{scenario_id}-2*.json" if version == "single" else f"{scenario_id}-{version}-*.json")
     found = [path for folder in SEARCH if folder.is_dir() for pattern in patterns for path in folder.glob(pattern)]
+    if not found and version == "multi":
+        return find_run(scenario_id, "verified")           # the team without checker is inside every verified run
     return max(found, key=lambda path: path.stat().st_mtime) if found else None
 
 
@@ -43,6 +45,9 @@ def available() -> dict:
             else:
                 continue
             result.setdefault(sid, set()).add(version)
+    for versions in result.values():                         # the "agent team" can be shown from any verified run
+        if "verified" in versions:
+            versions.add("multi")
     return {sid: sorted(versions) for sid, versions in sorted(result.items())}
 
 
@@ -98,6 +103,14 @@ def events_from_run(run: dict, version: str, scenario_id: str) -> list:
     """Returns a list of ((event name, data), pause in seconds before sending it)."""
     out = []
     add = lambda event, pause=0.0: out.append((event, pause))
+    if version == "multi" and run.get("verification"):
+        # A verified run is the team plus the checker. The team alone is the same run without the checker steps, and
+        # (if the checker ever changed the answer) with the lead's FIRST answer.
+        check, first_try = run["verification"], ((run["verification"].get("attempts") or [{}])[0].get("answer"))
+        run = {key: value for key, value in run.items() if key != "verification"}
+        if check.get("revised") and first_try:
+            run["answer"] = {"service": first_try["root_cause_service"], "fault_type": first_try["fault_type"],
+                             "confidence": first_try["confidence"]}
     start, end = run["window"]
     add(make("run_started", scenario_id=scenario_id, start=start, end=end, agent=version, mode="replay",
              model=run.get("model"), stages=STAGES[version], services=SERVICES, edges=EDGES))

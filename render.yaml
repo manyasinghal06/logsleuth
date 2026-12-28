@@ -1,0 +1,16 @@
+# Free public backend on Render (a "Blueprint"). Demo mode: saved runs and benchmark only, no secrets.
+services:
+  - type: web
+    name: logsleuth-api
+    runtime: python
+    plan: free
+    buildCommand: pip install -r backend/requirements.txt
+    startCommand: uvicorn backend.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: LOGSLEUTH_DEMO
+        value: "1"
+      - key: PYTHON_VERSION
+        value: "3.12.7"
+      - key: CORS_ORIGINS        # your Vercel address, for example https://logsleuth.vercel.app
+        sync: false

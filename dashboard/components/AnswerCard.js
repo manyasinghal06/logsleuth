@@ -4,7 +4,7 @@ function Mark({ ok }) {
   return ok ? <span className="good">✔ correct</span> : <span className="warn">✘ wrong</span>;
 }
 
-export default function AnswerCard({ answer, done, status, error }) {
+export default function AnswerCard({ answer, done, status, error, live }) {
   if (status === "error") {
     return (
       <section className="panel error-box">
@@ -18,7 +18,7 @@ export default function AnswerCard({ answer, done, status, error }) {
     return (
       <section className="panel">
         <h2>Answer</h2>
-        <p className="muted">{status === "running" ? "The agent is still investigating…" : status === "stopped" ? "Stopped before an answer." : "No investigation yet."}</p>
+        <p className="muted">{status === "running" ? (live ? "Waiting for the agents. They start after the failure has been removed." : "The agent is still investigating…") : status === "stopped" ? "Stopped before an answer." : "No investigation yet."}</p>
       </section>
     );
   }
@@ -26,11 +26,19 @@ export default function AnswerCard({ answer, done, status, error }) {
   const first = answer.first_answer;
   return (
     <section className="panel">
+      {done && (
+        <div className={`verdict ${done.correct.both ? "right" : "wrong"}`}>
+          {done.correct.both ? "✔ The agent found the real cause" : "✘ The agent got it wrong"}
+          <small>{live ? "You broke" : "Real cause"}: {done.key.service} · {done.key.fault_type}</small>
+        </div>
+      )}
+
       <h2>Answer</h2>
       <p className="big">{answer.service}</p>
-      <p>
-        Fault: <strong>{answer.fault_type}</strong> · confidence <strong>{answer.confidence}</strong>
-      </p>
+      <div className="pills">
+        <span className="pill">{answer.fault_type}</span>
+        <span className={`pill ${answer.confidence}`}>confidence: {answer.confidence}</span>
+      </div>
 
       {answer.evidence.length > 0 && (
         <>
@@ -50,10 +58,7 @@ export default function AnswerCard({ answer, done, status, error }) {
 
       {done && (
         <div className="key">
-          <h3>Answer key (hidden until now)</h3>
-          <p>
-            Real cause: <strong>{done.key.service}</strong> · <strong>{done.key.fault_type}</strong>
-          </p>
+          <h3>{live ? "What you broke (the agent was never told)" : "Answer key (hidden until now)"}</h3>
           <p>Service <Mark ok={done.correct.service} /> · Fault type <Mark ok={done.correct.fault_type} /></p>
           {done.usage && done.usage.model_calls > 0 && (
             <p className="muted small">

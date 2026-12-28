@@ -1,16 +1,23 @@
 "use client";
 
-import { useMemo } from "react";
-import { Handle, Position, ReactFlow } from "@xyflow/react";
+import { createContext, useContext, useMemo, useRef } from "react";
+import { Background, Handle, Position, ReactFlow } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 import { EDGES, POSITIONS, SERVICES } from "@/lib/services";
+import AutoFit from "./AutoFit";
 
-// One box on the map. React Flow gives it the "data" we prepared below.
-// The handles are the little connection points where the arrows attach; they are hidden.
-function ServiceNode({ data }) {
+// The live information for every service (suspicion, fault, "you broke this"). The boxes read it from here.
+// Why not put it inside the box objects? React Flow forgets the measured size of a box object that is replaced, and
+// we would replace all of them on every event. So the box objects below never change; only this context does.
+const MapContext = createContext({});
+
+// One box on the map. The handles are the little connection points where the arrows attach; they are hidden.
+function ServiceNode({ id }) {
+  const data = useContext(MapContext)[id] || { label: id, level: "none", stateText: "" };
   return (
     <div className={`svc-node ${data.level}`}>
       <Handle type="target" position={Position.Top} className="hidden-handle" />
+      {data.broken && <div className="svc-broken">💥 you broke this</div>}
       <div className="svc-name">{data.label}</div>
       <div className="svc-state">{data.stateText}</div>
       {data.fault && <div className="svc-fault">{data.fault}</div>}
@@ -22,6 +29,7 @@ function ServiceNode({ data }) {
 
 // Defined once, outside the component, so React Flow does not rebuild it on every render.
 const nodeTypes = { service: ServiceNode };
+const NODES = SERVICES.map((name) => ({ id: name, type: "service", position: POSITIONS[name], data: {} })); // never replaced
 
 // For each service: how many times was it named, was it the final answer, is it the real cause.
 function summarize(state) {
@@ -48,18 +56,17 @@ function describe(item) {
   return { level: "none", stateText: "No suspicion" };
 }
 
-export default function ServiceMap({ state }) {
+// `broken` is the service the user broke in a live run. Only the user's screen knows it, the agent never does.
+export default function ServiceMap({ state, broken }) {
+  const box = useRef(null); // the panel the diagram lives in (AutoFit watches its size)
   const edges = state.run ? state.run.edges : EDGES;
 
-  const nodes = useMemo(() => {
-    const info = summarize(state);
-    return SERVICES.map((name) => ({
-      id: name,
-      type: "service",
-      position: POSITIONS[name],
-      data: { label: name, fault: info[name].fault, actual: info[name].actual, ...describe(info[name]) },
-    }));
-  }, [state]);
+  const info = useMemo(() => {
+    const found = summarize(state);
+    return Object.fromEntries(SERVICES.map((name) => [name, {
+      label: name, broken: broken === name, fault: found[name].fault, actual: found[name].actual, ...describe(found[name]),
+    }]));
+  }, [state, broken]);
 
   const flowEdges = useMemo(
     () => edges.map(([from, to]) => ({ id: `${from}-${to}`, source: from, target: to, animated: state.status === "running" })),
@@ -68,14 +75,15 @@ export default function ServiceMap({ state }) {
 
   return (
     <section className="panel map-panel">
-      <h2>Service map</h2>
-      <div className="map">
+      <div className="flow-head"><h2>Service map</h2><span className="muted small">who calls whom, and who is suspected</span></div>
+      <div className="map" ref={box}>
+        <MapContext.Provider value={info}>
         <ReactFlow
-          nodes={nodes}
+          nodes={NODES}
           edges={flowEdges}
           nodeTypes={nodeTypes}
           fitView
-          fitViewOptions={{ padding: 0.15 }}
+          fitViewOptions={{ padding: 0.14 }}
           nodesDraggable={false}
           nodesConnectable={false}
           elementsSelectable={false}
@@ -84,9 +92,12 @@ export default function ServiceMap({ state }) {
           zoomOnPinch={false}
           zoomOnDoubleClick={false}
           preventScrolling={false}
-        />
+        >
+          <Background color="#24324f" gap={20} size={1.5} />
+          <AutoFit containerRef={box} padding={0.14} />
+        </ReactFlow>
+        </MapContext.Provider>
       </div>
-      <p className="muted small">Arrows show who calls whom. Boxes change as the agent names suspects.</p>
     </section>
   );
 }

@@ -51,6 +51,38 @@ function GroupedChart({ groups, systems }) {
 }
 
 // The same numbers as a table: for reading exact values, and for anyone who cannot use the chart.
+function Tiles({ overall }) {
+  const baseline = overall.find((row) => row.id === "baseline");
+  const agents = overall.filter((row) => row.id !== "baseline");
+  if (!baseline || agents.length === 0) return null;
+  const best = agents.reduce((a, b) => (b.both > a.both ? b : a));
+  const gain = Math.round(best.both - baseline.both);
+  return (
+    <div className="tiles">
+      <div className="tile" style={{ borderTopColor: SYSTEM_COLORS.baseline }}>
+        <div className="label">Rule-based baseline</div>
+        <div className="value">{Math.round(baseline.both)}%</div>
+        <div className="sub">fixed thresholds, no AI</div>
+      </div>
+      <div className="tile" style={{ borderTopColor: SYSTEM_COLORS[best.id] }}>
+        <div className="label">Best agent: {best.name}</div>
+        <div className="value">{Math.round(best.both)}%</div>
+        <div className="sub">service and fault type both right</div>
+      </div>
+      <div className="tile" style={{ borderTopColor: "#2563eb" }}>
+        <div className="label">Gain over baseline</div>
+        <div className="value">{gain >= 0 ? "+" : ""}{gain} pts</div>
+        <div className="sub">percentage points</div>
+      </div>
+      <div className="tile" style={{ borderTopColor: "#64748b" }}>
+        <div className="label">Cost of one investigation</div>
+        <div className="value">{best.calls}</div>
+        <div className="sub">model calls, about {Math.round(best.seconds)} seconds</div>
+      </div>
+    </div>
+  );
+}
+
 function Table({ overall }) {
   return (
     <table className="bench-table">
@@ -96,6 +128,7 @@ export default function BenchmarkCharts() {
   const groups = data[groupBy];
   return (
     <div className="bench">
+      <Tiles overall={data.overall} />
       <section className="panel">
         <h2>How often is the answer right?</h2>
         <p className="muted small">

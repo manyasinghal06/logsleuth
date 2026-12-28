@@ -8,3 +8,4 @@ __pycache__/
 agent/runs/
 
 .vscode/
+_backup_before_update/

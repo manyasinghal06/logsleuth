@@ -8,10 +8,30 @@ async function getJson(path) {
   return response.json();
 }
 
-export const fetchScenarios = () => getJson("/api/scenarios"); // [{id, start, end}]
+// [{id, number, title, blurb, kind, start, end}] and, with spoilers, also {cause: {service, fault_type}}
+export const fetchScenarios = (spoilers = false) => getJson(`/api/scenarios?spoilers=${spoilers}`);
 export const fetchReplays = () => getJson("/api/replays"); // {s06: ["single", "verified"], ...}
+export const fetchHealth = () => getJson("/api/health");
 
 // The address of the live event stream for one investigation.
 export function streamUrl(scenarioId, version, speed) {
   return `${API_URL}/api/investigate/${scenarioId}/stream?mode=replay&version=${version}&speed=${speed}`;
+}
+
+// ---- Break the shop (live) ----
+// [{id, title, story, service, fault_type}]: the failures the user can choose from
+export const fetchFailures = () => getJson("/api/live/failures");
+// {shop: {service: {up, fault}}, ready, problem, busy, recovering, budget: {used, limit, runs_left}}
+export const fetchLiveStatus = () => getJson("/api/live/status");
+
+// Clears every fault in the shop (and restarts a service that leaked memory).
+export async function restoreShop() {
+  const response = await fetch(`${API_URL}/api/live/restore`, { method: "POST" });
+  if (!response.ok) throw new Error(`restore answered ${response.status}`);
+  return response.json();
+}
+
+// The address of the live stream. Opening it BREAKS the shop for real.
+export function liveStreamUrl(failureId, version) {
+  return `${API_URL}/api/live/stream?failure=${encodeURIComponent(failureId)}&version=${version}`;
 }

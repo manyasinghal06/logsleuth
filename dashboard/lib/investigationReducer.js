@@ -7,6 +7,7 @@
 export const initialState = {
   status: "idle", // idle | running | done | error | stopped
   run: null, // the run_started data: scenario, agent, stages, services, edges
+  live: null, // live runs only: the latest live_phase (phase, message, elapsed, total) plus the failure that was chosen
   cards: [],
   suspects: [], // every suspect_update in order (the service map in 7D reads this)
   answer: null, // the final_answer data
@@ -36,6 +37,8 @@ function applyEvent(state, name, data) {
   switch (name) {
     case "run_started":
       return { ...state, run: data };
+    case "live_phase":
+      return { ...state, live: { ...state.live, ...data } }; // keeps "failure", which only the first phase carries
     case "step_started":
       return { ...state, cards: [...state.cards, newCard(state.cards.length, data)] };
     case "tool_call":
@@ -70,6 +73,8 @@ export function reducer(state, action) {
       return { ...initialState, status: "running" };
     case "event":
       return applyEvent(state, action.name, action.data);
+    case "clear":
+      return initialState;
     case "failed":
       return { ...state, status: "error", error: action.message };
     case "stopped":

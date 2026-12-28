@@ -5,36 +5,44 @@ Run it from the project root:
 
 What it offers now:
     GET /api/health        is the server alive?
-    GET /api/scenarios     the incidents you can investigate: id and time window only. The answer key is NOT included.
+    GET /api/scenarios     the incidents you can investigate: id, plain-words name and time window. The real cause is
+                           only included with ?spoilers=true
     GET /api/replays       which saved investigations can be replayed (scenario id -> agent versions)
+    GET /api/benchmark     accuracy of every system on the 50 scenarios (numbers for the benchmark charts)
+    GET /api/live/failures   the failures you can break the shop with (names, story, service, fault type)
+    GET /api/live/status     is the shop up, can a live run start, how many free runs are left
+    GET /api/live/stream?failure=payment-slow&version=verified
+                           BREAKS the shop for real, then streams the investigation live (see backend/live.py)
+    POST /api/live/restore   clears every fault and restarts a service that leaked memory
     GET /api/investigate/{scenario_id}/stream?mode=replay&version=verified&speed=1
                            plays back a saved investigation as live events (the contract is in backend/events.py)
     GET /api/demo-stream   a toy live stream that sends one message a second, to prove that live streaming works
     GET /demo              a tiny test page that listens to that stream in your browser
     GET /replay            a test page that plays a saved investigation and prints every event it receives
     GET /docs              FastAPI's automatic page for trying the endpoints
-Live mode (the agent really running) is added after the full benchmark runs have finished.
 """
 import asyncio
 import json
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException, Path as PathParam, Query
+from fastapi import FastAPI, HTTPException, Path as PathParam, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse, StreamingResponse
 
-from . import benchmark, replay
+from . import benchmark, failures, live, replay
+from .labels import describe
 from .events import make
 
 ROOT = Path(__file__).resolve().parents[1]
+ALLOWED_ORIGINS = ["http://localhost:3000", "http://127.0.0.1:3000"]
 GROUND_TRUTH = ROOT / "evals" / "ground_truth.jsonl"
 
 app = FastAPI(title="LogSleuth backend")
 
 # The dashboard will run at http://localhost:3000 and this server at http://localhost:8100. A browser refuses to let a
 # page call a different address unless that server says it is allowed. This is called CORS.
-app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:3000", "http://127.0.0.1:3000"],
-                   allow_methods=["GET"], allow_headers=["*"])
+app.add_middleware(CORSMiddleware, allow_origins=ALLOWED_ORIGINS,
+                   allow_methods=["GET", "POST"], allow_headers=["*"])
 
 
 def sse(event: str, data: dict) -> str:
@@ -54,20 +62,26 @@ def health() -> dict:
 
 
 @app.get("/api/scenarios")
-def scenarios() -> list:
+def scenarios(spoilers: bool = False) -> list:
+    """Every incident with a plain-words name. The real cause is added only when spoilers=true."""
     if not GROUND_TRUTH.exists():
         raise HTTPException(status_code=500, detail="evals/ground_truth.jsonl was not found")
     rows = []
     for line in open(GROUND_TRUTH):
         if line.strip():
             record = json.loads(line)
-            rows.append({"id": record["scenario_id"], "start": record["started_at"], "end": record["ended_at"]})
-    return sorted(rows, key=lambda row: row["id"])
+            row = {"id": record["scenario_id"], "start": record["started_at"], "end": record["ended_at"],
+                   **describe(record["scenario_id"], record["fault_type"])}
+            if spoilers:
+                row["cause"] = {"service": record["root_cause_service"], "fault_type": record["fault_type"]}
+            rows.append(row)
+    return sorted(rows, key=lambda row: row["number"])
 
 
 @app.get("/api/replays")
 def replays() -> dict:
     return replay.available()
+
 
 @app.get("/api/benchmark")
 def benchmark_summary() -> dict:
@@ -81,7 +95,7 @@ async def investigate_stream(
         version: str = Query("verified", pattern="^(single|multi|verified)$"),
         speed: float = Query(1.0, ge=0, le=20)):                        # 0 = no pauses at all, 2 = twice as fast
     if mode == "live":
-        raise HTTPException(status_code=501, detail="live mode is not built yet; use mode=replay")
+        raise HTTPException(status_code=501, detail="the live shop has its own stream: /api/live/stream")
     path = replay.find_run(scenario_id, version)
 
     async def events():
@@ -97,6 +111,46 @@ async def investigate_stream(
         for (name, data), pause in timeline:
             if speed > 0 and pause > 0:
                 await asyncio.sleep(pause / speed)
+            yield sse(name, data)
+    return stream(events())
+
+
+def same_site(request: Request) -> bool:
+    """Breaking the shop changes things, so only our own dashboard may ask for it (not some other web page)."""
+    origin = request.headers.get("origin")
+    return origin is None or origin in ALLOWED_ORIGINS
+
+
+@app.get("/api/live/failures")
+def live_failures() -> list:
+    return failures.public()
+
+
+@app.get("/api/live/status")
+async def live_status() -> dict:
+    return await live.status()
+
+
+@app.post("/api/live/restore")
+async def live_restore(request: Request) -> dict:
+    if not same_site(request):
+        raise HTTPException(status_code=403, detail="not allowed from this page")
+    try:
+        return await asyncio.to_thread(live.restore_all)
+    except RuntimeError as problem:
+        raise HTTPException(status_code=500, detail=str(problem))
+
+
+@app.get("/api/live/stream")
+async def live_stream(request: Request,
+                      failure: str = Query(pattern=r"^[a-z0-9-]{1,40}$"),
+                      version: str = Query("verified", pattern="^(single|multi|verified)$"),
+                      hold: int = Query(live.HOLD_SECONDS, ge=live.MIN_HOLD, le=300)):
+    if not same_site(request):
+        raise HTTPException(status_code=403, detail="not allowed from this page")
+
+    async def events():
+        async for name, data in live.run_live(failure, version, hold):
             yield sse(name, data)
     return stream(events())
 

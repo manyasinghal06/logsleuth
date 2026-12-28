@@ -1,5 +1,7 @@
 "use client";
 
+import { STAGE_INFO, stageOf } from "@/lib/services";
+
 // Arguments of a tool call in a short form. The time window is the same for every call, so it is left out.
 function formatArgs(args) {
   const parts = Object.entries(args || {})
@@ -7,6 +9,10 @@ function formatArgs(args) {
     .map(([key, value]) => `${key}=${typeof value === "object" ? JSON.stringify(value) : value}`);
   return parts.length ? parts.join("  ") : "whole incident window";
 }
+
+const ICONS = {
+  investigator: "🕵️", triage: "🧭", metrics_agent: "📊", trace_agent: "🔗", conclude: "🧠", reconsider: "🔁", verify: "🛡️",
+};
 
 const formatSize = (chars) => (chars >= 1000 ? `${(chars / 1000).toFixed(1)}k chars` : `${chars} chars`);
 
@@ -81,10 +87,13 @@ function Summary({ card }) {
 
 function Card({ card }) {
   return (
-    <article className={`card ${card.status}`}>
+    <article className={`card ${card.status}`} data-step={card.step}>
       <header>
+        <span className="icon">{ICONS[card.step] || "•"}</span>
         <h3>{card.label}</h3>
-        <span className="status">{card.status === "running" ? "working…" : "done"}</span>
+        <span className="status">
+          {card.status === "running" ? <><span className="pulse" />working…</> : "✔ done"}
+        </span>
       </header>
 
       {card.tools.length > 0 && (
@@ -112,17 +121,54 @@ function Card({ card }) {
   );
 }
 
-export default function Timeline({ cards, status }) {
+export default function Timeline({ cards, status, selectedStep, onShowAll, mode = "replay" }) {
   if (cards.length === 0) {
+    if (status === "running" && mode === "live") {
+      return (
+        <section className="panel waiting">
+          <div className="waiting-icon">📡</div>
+          <h2>The shop is broken and customers are using it</h2>
+          <p className="muted">Metrics, logs and traces are piling up. When the failure is removed, the agents start. They will be told only the time window, never what you broke.</p>
+        </section>
+      );
+    }
+    if (status === "running") return <section className="panel empty">Starting…</section>;
+    if (mode === "live") {
+      return (
+        <section className="panel welcome">
+          <h2>Break a real shop, then watch the agents find out why</h2>
+          <p className="muted">Everything here is real: the failure is switched on in the running services, and the agents read the monitoring data like an on-call engineer would.</p>
+          <div className="welcome-steps">
+            <div className="welcome-step"><b>1 · Choose a failure</b>from the list. You see what it is. The agent does not.</div>
+            <div className="welcome-step"><b>2 · Press Break now</b>and wait about 2 minutes while data piles up.</div>
+            <div className="welcome-step"><b>3 · Watch it solve it</b>and see the answer key (what you broke) at the end.</div>
+          </div>
+        </section>
+      );
+    }
     return (
-      <section className="panel empty">
-        {status === "running" ? "Starting…" : "Pick an incident and press “Replay investigation” to watch the agent work."}
+      <section className="panel welcome">
+        <h2>Watch an AI agent debug a broken system</h2>
+        <p className="muted">Every incident in the list on the left is a real failure that was injected into a running shop made of four services.</p>
+        <div className="welcome-steps">
+          <div className="welcome-step"><b>1 · Pick an incident</b>from the list, and the agent you want to watch.</div>
+          <div className="welcome-step"><b>2 · Press replay</b>to see every tool it calls and every suspect it names.</div>
+          <div className="welcome-step"><b>3 · See the verdict</b>and compare with the hidden answer key.</div>
+        </div>
       </section>
     );
   }
+  const shown = selectedStep ? cards.filter((card) => stageOf(card.step) === selectedStep) : cards;
   return (
     <section className="timeline">
-      {cards.map((card) => <Card key={card.id} card={card} />)}
+      {selectedStep && (
+        <div className="filterbar">
+          <span>Showing only: <b>{STAGE_INFO[selectedStep].title}</b></span>
+          <button className="linkbutton" onClick={onShowAll}>Show all stages</button>
+        </div>
+      )}
+      {shown.length === 0 && <section className="panel empty">This agent has not started yet.</section>}
+      {shown.map((card) => <Card key={card.id} card={card} />)}
     </section>
   );
 }

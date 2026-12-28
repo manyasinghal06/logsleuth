@@ -14,12 +14,17 @@ step_finished    a stage is done                        step, summary (depends o
 final_answer     the investigation's answer             service, fault_type, confidence, evidence, first_answer, revised, unresolved
 done             once, last: the answer key is shown    key, correct, usage
 error            something went wrong; the stream ends  message
+live_phase       live runs only: where the "break the     phase, message, elapsed, total (+ failure on the first one)
+                 shop" run is (injecting, collecting,
+                 settling, investigating)
 
 `summary` by step:  triage -> suspects, symptoms | metrics_agent / trace_agent -> report |
                     conclude / reconsider -> answer, evidence | verify -> passed, objections | investigator -> report
 Notes:
  - The answer key appears ONLY in `done`, after the answer. Nothing before it contains the key.
  - `stages` tells the page which steps this agent version has, in order (the single agent has just one).
+ - In a live run the page also gets `live_phase` events before run_started. `failure` names what the USER broke; the
+   agent never receives it. Tool calls of a live run arrive when their stage finishes, not one by one.
  - Tool results are not sent (they are large). The page shows the tool name, its arguments and its size.
 """
 
@@ -52,6 +57,7 @@ REQUIRED = {
     "final_answer": {"service", "fault_type", "confidence", "evidence", "first_answer", "revised", "unresolved"},
     "done": {"key", "correct", "usage"},
     "error": {"message"},
+    "live_phase": {"phase", "message", "elapsed", "total"},
 }
 
 

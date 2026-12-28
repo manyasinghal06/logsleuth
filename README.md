@@ -11,12 +11,12 @@
 ![MCP](https://img.shields.io/badge/MCP-FastMCP-6d28d9?style=flat-square)
 ![Next.js](https://img.shields.io/badge/Next.js-000000?style=flat-square&logo=nextdotjs&logoColor=white)
 
-[Live demo](https://logsleuth-kappa.vercel.app) · [Architecture](#architecture) · [Results](#results) · [Run locally](#getting-started) · [Deployment](DEPLOY.md)
+[Live demo](https://logsleuth-kappa.vercel.app) · [Demo video](https://drive.google.com/file/d/1b8OBvazIxSi2213qIGnyyN6VUJ1qnMFM/view?usp=sharing) · [Architecture](#architecture) · [Results](#results) · [Run locally](#getting-started) · [Deployment](DEPLOY.md)
 
 </div>
 
 <!-- Add a screenshot of the dashboard: ![LogSleuth dashboard](docs/dashboard.png) -->
-<!-- Add the demo video link: [Watch the 2-minute demo](https://...) -->
+**▶ [Watch the demo video](https://drive.google.com/file/d/1b8OBvazIxSi2213qIGnyyN6VUJ1qnMFM/view?usp=sharing)** (77 seconds): a full live run, from breaking the shop to the agent's verified answer.
 
 ---
 
@@ -24,6 +24,7 @@
 
 - [Overview](#overview)
 - [Highlights](#highlights)
+- [Demo video](#demo-video)
 - [Features](#features)
 - [Architecture](#architecture)
 - [How an investigation works](#how-an-investigation-works)
@@ -57,6 +58,23 @@ The system has four parts:
 | **3** | agent designs compared: single agent, specialist team, team with a verifying checker |
 | **4** | fault types: latency, errors, memory leak, connection-pool exhaustion |
 | **0** | secrets in the public demo, which replays saved runs only |
+
+## Demo video
+
+**[Watch the demo video](https://drive.google.com/file/d/1b8OBvazIxSi2213qIGnyyN6VUJ1qnMFM/view?usp=sharing)** (77 seconds, narrated).
+
+It shows one complete run of the **Break the shop (live)** feature on the full system, running on a local machine:
+
+1. A failure is chosen: *a bad release that makes payment requests fail*. The label says what will be broken, but the agent is never told.
+2. The shop runs broken for two minutes under customer traffic while metrics, traces and logs build up. This waiting part is **sped up** in the video.
+3. The failure is removed and the **team + checker** agent investigates with only that time window: triage, then a metrics analyst and a trace analyst in parallel, then the lead engineer, then the checker.
+4. The agent answers *payment-service, errors, high confidence*. The dashboard then reveals what was actually broken. Service and fault type are both correct (6 tool calls, 8 model calls).
+
+Notes on the video:
+- It is a single run. It illustrates how the system works and is not evidence of accuracy. The 50-scenario benchmark in [Results](#results) is the evidence.
+- The recording starts with the result of an earlier run still on screen, which the agent got wrong. Not every run succeeds.
+- The narration was generated with a text-to-speech voice.
+- The **Break the shop** feature needs the real shop and a model API key, so it is not part of the hosted demo. See [Getting started](#getting-started) to run it locally.
 
 ## Features
 

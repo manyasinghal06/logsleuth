@@ -1,4 +1,4 @@
-"""7B: the event contract. The exact messages the backend sends to the dashboard, and the facts both sides rely on.
+"""7B: the events contract. The exact messages the backend sends to the dashboard, and the facts both sides rely on.
 
 The dashboard (7C, 7D) is written against THIS list. Replay (saved investigations) and live runs send the same events,
 so the page cannot tell them apart.

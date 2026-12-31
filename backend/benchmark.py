@@ -1,4 +1,4 @@
-"""7E: the numbers behind the benchmark charts.
+"""7E: the numbers behd the benchmark charts.
 
 This file does NOT calculate accuracy itself. It asks evals/score_agents.py (the scorer you already trust) for the
 results, so the dashboard and the printed tables can never disagree. It is read again on every request, so when a

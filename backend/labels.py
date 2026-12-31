@@ -1,7 +1,7 @@
 """Plain-words names for the incidents, so the dashboard can show "Requests timing out" instead of "s17".
 
 The names describe what a customer or an on-call engineer would NOTICE, never which service is broken.
-They do reveal the broad kind of failure (slow, failing, ...), like a real alert would. The real cause (service and
+They do revl the broad kind of failure (slow, failing, ...), like a real alert would. The real cause (service and
 fault) is only sent when the dashboard asks for spoilers.
 """
 

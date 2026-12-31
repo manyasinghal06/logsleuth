@@ -1,9 +1,13 @@
-fastapi
-uvicorn[standard]
-asyncpg
-prometheus-fastapi-instrumentator
-
-opentelemetry-sdk
-opentelemetry-exporter-otlp-proto-http
-opentelemetry-instrumentation-fastapi
-opentelemetry-instrumentation-asyncpg
+# Python packages for the agents, the MCP tools, the backend and the benchmark.
+# The public demo server only needs backend/requirements.txt.
+python-dotenv
+fastapi>=0.115
+uvicorn[standard]>=0.30
+fastmcp==4.2.10
+google-genai
+langgraph
+langfuse
+pydantic
+pandas
+matplotlib
+locust

@@ -353,6 +353,6 @@ LogSleuth is built on open-source software and public services. All of them belo
 
 <div align="center">
 
-Built by [Manya Singhal](https://github.com/manyasinghal06) · IIT Roorkee
+
 
 </div>

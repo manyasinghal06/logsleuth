@@ -1,6 +1,6 @@
 """7F: "Break the shop" (live). You pick a failure, the shop really breaks, and the agents investigate it for real.
 
-What happens in one live run (the dashboard shows each phase):
+What happens in a live run (the dashboard shows each phase):
   1. check that the shop is healthy, nothing is already broken and there are free model calls left
   2. INJECT the failure you chose (the same admin call that sandbox/chaos/inject.py makes)
   3. COLLECT: keep it broken for HOLD_SECONDS while the load generator sends customers to the shop

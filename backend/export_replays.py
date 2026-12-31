@@ -1,6 +1,6 @@
 """Copy saved investigations into backend/replays/ so they can be committed to git and shown on a public demo.
 
-The full run records in agent/runs/batch/ are big (they hold every tool result) and are not in git. The replay only
+The fulls run records in agent/runs/batch/ are big (they hold every tool result) and are not in git. The replay only
 needs to know whether a tool call failed, so this keeps just that and drops the rest of each tool result.
 
   python -m backend.export_replays                 every saved run of every scenario (about 150 small files)

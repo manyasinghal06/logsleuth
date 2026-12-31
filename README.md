@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🔍 LogSleuth
+# 🔍 LogSleuth2
 
 **Multi-agent root-cause analysis for microservice incidents, with a benchmark that measures how well it works.**
 
